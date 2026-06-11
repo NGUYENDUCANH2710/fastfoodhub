@@ -1,0 +1,682 @@
+/* FastFoodHub Premium Stylesheet */
+:root {
+    --bg-dark: #FFF8F0;
+    --bg-card: #FFFFFF;
+    --bg-modal: #FFFFFF;
+    --primary-color: #DC2626;
+    --secondary-color: #F59E0B;
+    --text-white: #1F2937;
+    --text-muted: #6B7280;
+    --border-color: #E5E7EB;
+}
+
+body {
+    font-family: 'Outfit', 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+main {
+    flex: 1;
+}
+
+/* Glassmorphism Navigation */
+.glass-nav {
+    background: rgba(10, 10, 12, 0.8) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.brand-icon {
+    transition: transform 0.3s ease;
+}
+
+.navbar-brand:hover .brand-icon {
+    transform: rotate(20deg) scale(1.15);
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism Cards */
+.bg-glass {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.bg-glass-modal {
+    background: var(--bg-modal) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 15px 35px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, rgba(255, 87, 34, 0.15) 0%, rgba(255, 152, 0, 0.05) 100%);
+    border: 1px solid rgba(255, 87, 34, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.header-title {
+    font-family: 'Outfit', sans-serif;
+    line-height: 1.2;
+}
+
+.text-light-sub {
+    color: #cbd5e1;
+}
+
+/* Search Bar styling */
+.search-group {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    padding: 2px 10px;
+    transition: all 0.3s ease;
+}
+
+.search-group:focus-within {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 10px rgba(255, 152, 0, 0.2);
+}
+
+.search-group input:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Products and Category Filter */
+.btn-warning.active {
+    background-color: var(--secondary-color) !important;
+    color: #000 !important;
+}
+
+/* Product Cards */
+.product-card {
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    border-radius: 16px;
+    height: 100%;
+}
+
+.product-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(255, 87, 34, 0.15);
+    border-color: rgba(255, 87, 34, 0.25);
+}
+
+.product-image-container {
+    height: 180px;
+    overflow: hidden;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.08);
+}
+
+.rating-stars {
+    color: #ffc107;
+}
+
+/* Auth modal nav-tabs overrides */
+#authTab .nav-link, #profileTabs .nav-link {
+    font-weight: 500;
+    opacity: 0.7;
+    border-bottom: 2px solid transparent !important;
+    padding: 10px 15px;
+}
+
+#authTab .nav-link.active, #profileTabs .nav-link.active {
+    opacity: 1;
+    color: var(--secondary-color) !important;
+    border-bottom: 2px solid var(--secondary-color) !important;
+}
+
+/* Form input styling */
+.form-control:focus, .form-select:focus {
+    background-color: rgba(0, 0, 0, 0.8) !important;
+    border-color: var(--secondary-color) !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 0.25rem rgba(255, 152, 0, 0.25) !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+
+/* Animations */
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+.animate-bounce {
+    animation: bounce 4s infinite ease-in-out;
+}
+
+/* Active Nav Links styling */
+.navbar-nav .nav-link.active {
+    color: var(--secondary-color) !important;
+    font-weight: 600;
+}
+
+/* Layout views animation */
+.app-view {
+    animation: fadeInUp 0.4s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Pagination Overrides */
+.pagination-warning .page-link {
+    background-color: rgba(255, 255, 255, 0.03);
+    border-color: var(--border-color);
+    color: var(--text-white);
+}
+
+.pagination-warning .page-link:hover {
+    background-color: rgba(255, 152, 0, 0.2);
+    color: var(--secondary-color);
+}
+
+.pagination-warning .page-item.active .page-link {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: #000;
+}
+
+/* Admin layout custom styling */
+.admin-tab-content {
+    animation: fadeInUp 0.3s ease-out forwards;
+}
+
+.nav-pills .nav-link {
+    color: var(--text-white);
+    transition: all 0.2s ease;
+    opacity: 0.8;
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--secondary-color) !important;
+    color: #000 !important;
+    font-weight: 600;
+    opacity: 1;
+}
+
+.nav-pills .nav-link:hover:not(.active) {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--secondary-color);
+}
+
+/* Custom Letter Spacing */
+.letter-spacing-5 {
+    letter-spacing: 8px;
+}
+
+/* GURU able dashboard styling */
+.admin-header-bar {
+    background: linear-gradient(135deg, #e91e63 0%, #ff5722 100%) !important; /* hot pink/orange gradient matching GURU able theme */
+    box-shadow: 0 4px 15px rgba(233, 30, 99, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-sidebar {
+    background: rgba(13, 13, 18, 0.75) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--secondary-color) !important;
+    border-color: var(--secondary-color) !important;
+}
+
+.max-width-600 {
+    max-width: 600px;
+}
+
+.text-orange {
+    color: #ff5722 !important;
+}
+
+.bg-orange {
+    background-color: #ff5722 !important;
+}
+
+.text-xs {
+    font-size: 0.75rem;
+}
+
+.text-warning-hover:hover {
+    color: var(--secondary-color) !important;
+}
+
+/* Print CSS Stylesheet */
+@media print {
+    body {
+        background: #white !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+    
+    /* Hide non-printable elements */
+    .glass-nav, nav, footer, .footer-box, .print-hide, .toast-container, .btn, button, .modal, .modal-backdrop, .admin-sidebar, .pagination, .search-group {
+        display: none !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+
+    /* Force the invoice section to show up and fit page */
+    .app-view {
+        display: none !important;
+    }
+
+    #view-invoice {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .invoice-print-box {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .table {
+        color: #000000 !important;
+        border-color: #000000 !important;
+    }
+
+    .table-light {
+        background-color: #f8f9fa !important;
+        color: #000000 !important;
+    }
+
+    .text-muted {
+        color: #555555 !important;
+    }
+}
+
+/* Fix dark theme readability for form labels and input controls */
+.form-label.text-muted {
+    color: #cbd5e1 !important; /* light gray for label text visibility */
+    font-weight: 500;
+}
+
+.form-control.bg-dark, .form-select.bg-dark {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.form-control.bg-dark:focus, .form-select.bg-dark:focus {
+    background-color: rgba(0, 0, 0, 0.9) !important;
+    color: #ffffff !important;
+    border-color: var(--secondary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(255, 152, 0, 0.25) !important;
+}
+
+.form-control.bg-dark::placeholder {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Fix footer text visibility and readability in dark theme */
+.footer-box, .footer-box p, .footer-box li, .footer-box .text-muted {
+    color: #a0a0ab !important; /* light gray text for clear visibility on dark background */
+}
+
+/* Fix search input text and placeholder visibility */
+.search-group input {
+    color: #ffffff !important;
+}
+
+.search-group input::placeholder {
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Fix text visibility on product cards (description, stock, ratings) */
+.product-card .text-muted {
+    color: #cbd5e1 !important; /* light gray/slate for clear contrast in dark theme */
+}
+
+/* ==========================================
+   LIGHT THEME RED-WHITE-YELLOW REDESIGN OVERRIDES
+   ========================================== */
+
+/* 1. Global typography and background adjustments */
+body {
+    background-color: var(--bg-dark) !important;
+    color: var(--text-white) !important;
+}
+
+/* Force dark text for text-white and text-light helper classes on light backgrounds */
+.text-light:not(.btn):not(.btn-warning):not(.btn-danger):not(.badge):not(.navbar-nav *):not(.modal-header *):not(.navbar-brand *):not(.hero-section *):not(.hero-section) {
+    color: #1F2937 !important;
+}
+
+.text-white:not(.btn):not(.btn-warning):not(.btn-danger):not(.badge):not(.navbar-nav *):not(.modal-header *):not(.navbar-brand *):not(.hero-section *):not(.hero-section) {
+    color: #1F2937 !important;
+}
+
+.text-light-sub {
+    color: #4B5563 !important;
+}
+
+.text-muted {
+    color: #6B7280 !important;
+}
+
+/* 2. Navbar Red Redesign */
+.glass-nav {
+    background: #DC2626 !important; /* Fast-food vibrant red */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid #B91C1C !important;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-weight: 600 !important;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover {
+    color: #F59E0B !important; /* Accent yellow */
+}
+
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #F59E0B !important; /* Active yellow accent */
+    font-weight: 700 !important;
+}
+
+.navbar-dark .navbar-brand span {
+    background: #ffffff !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: #ffffff !important;
+}
+
+/* 3. Card Elements Override (Clean white cards, soft shadows) */
+.bg-glass {
+    background: var(--bg-card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Product Card specific styling */
+.product-card {
+    background: #ffffff !important;
+    border: 1px solid #E5E7EB !important;
+}
+
+.product-card:hover {
+    box-shadow: 0 10px 25px rgba(220, 38, 38, 0.08) !important;
+    border-color: rgba(220, 38, 38, 0.2) !important;
+}
+
+.product-card .text-muted {
+    color: #4B5563 !important;
+}
+
+/* 4. Modal Dialogs Override (White background, dark text) */
+.bg-glass-modal {
+    background: var(--bg-modal) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+    color: #1F2937 !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid #E5E7EB !important;
+}
+
+.modal-header .btn-close {
+    filter: none !important; /* Standard dark close icon */
+}
+
+.modal-header .nav-tabs {
+    border-bottom: 2px solid #E5E7EB !important;
+}
+
+/* 5. Button styling (Red primary, dark red hover) */
+.btn-warning {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+.btn-warning:hover, .btn-warning:focus, .btn-warning:active, .btn-warning.active {
+    background-color: #B91C1C !important;
+    border-color: #B91C1C !important;
+    color: #ffffff !important;
+}
+
+.btn-outline-warning {
+    border-color: #DC2626 !important;
+    color: #DC2626 !important;
+    font-weight: 600 !important;
+}
+
+.btn-outline-warning:hover, .btn-outline-warning:focus, .btn-outline-warning:active {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #ffffff !important;
+}
+
+/* 6. Form inputs and controls styling */
+.form-control.bg-dark, .form-select.bg-dark,
+.form-control, .form-select {
+    background-color: #ffffff !important;
+    color: #1F2937 !important;
+    border: 1px solid #D1D5DB !important;
+}
+
+.form-control.bg-dark::placeholder, .form-control::placeholder {
+    color: #9CA3AF !important;
+}
+
+.form-control.bg-dark:focus, .form-select.bg-dark:focus,
+.form-control:focus, .form-select:focus {
+    background-color: #ffffff !important;
+    color: #1F2937 !important;
+    border-color: #DC2626 !important;
+    box-shadow: 0 0 0 0.25rem rgba(220, 38, 38, 0.2) !important;
+}
+
+/* Form labels visibility */
+.form-label, .form-label.text-muted {
+    color: #1F2937 !important;
+    font-weight: 600 !important;
+    opacity: 0.9 !important;
+}
+
+/* 7. Table Elements Override (Light theme clean tables) */
+.table-dark {
+    --bs-table-bg: #ffffff !important;
+    --bs-table-color: #1F2937 !important;
+    --bs-table-border-color: #E5E7EB !important;
+    --bs-table-hover-bg: #FFF8F0 !important;
+    --bs-table-hover-color: #1F2937 !important;
+    background-color: #ffffff !important;
+    color: #1F2937 !important;
+}
+
+.table-dark th, .table-dark td {
+    color: #1F2937 !important;
+    border-color: #E5E7EB !important;
+}
+
+.table-dark thead th, .table-dark thead tr {
+    color: #1F2937 !important;
+    font-weight: 700 !important;
+    background-color: #F9FAFB !important;
+}
+
+/* 8. Admin Panel Layout Adjustments */
+.admin-sidebar {
+    background: #ffffff !important;
+    border: 1px solid #E5E7EB !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02) !important;
+}
+
+.admin-sidebar-subtitle {
+    color: #4B5563 !important;
+    font-weight: 700 !important;
+    opacity: 0.8 !important;
+}
+
+.admin-sidebar .nav-link {
+    color: #1F2937 !important;
+    font-weight: 600 !important;
+    opacity: 0.8 !important;
+}
+
+.admin-sidebar .nav-link.active {
+    background-color: #DC2626 !important; /* Red background for active sidebar */
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+.admin-sidebar .nav-link:hover:not(.active) {
+    background-color: #FFF8F0 !important;
+    color: #DC2626 !important;
+}
+
+/* Summary Card Title Text */
+#admin-tab-dashboard .card h6 {
+    color: #4B5563 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+/* 9. Hero Section Red-Yellow Vibrant Gradient */
+.hero-section {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(245, 158, 11, 0.85) 100%) !important;
+    border: none !important;
+    box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15) !important;
+    color: #ffffff !important;
+}
+
+.hero-section h1, .hero-section p, .hero-section span, .hero-section .text-light-sub {
+    color: #ffffff !important;
+}
+
+/* 10. Footer Styling (Light clean footer) */
+.footer-box {
+    background-color: #ffffff !important;
+    border-top: 1px solid #E5E7EB !important;
+    color: #4B5563 !important;
+}
+
+.footer-box p, .footer-box li, .footer-box a {
+    color: #4B5563 !important;
+}
+
+.footer-box a:hover {
+    color: #DC2626 !important;
+}
+
+/* 11. Modal inner alerts and details background color */
+.modal-body .bg-dark,
+.modal-body .bg-dark.border-secondary {
+    background-color: #FFF8F0 !important;
+    border: 1px solid #F59E0B !important;
+    color: #1F2937 !important;
+}
+
+/* 12. Search Group inputs */
+.search-group {
+    background: #ffffff !important;
+    border: 1px solid #D1D5DB !important;
+}
+
+.search-group input {
+    color: #1F2937 !important;
+}
+
+.search-group input::placeholder {
+    color: #9CA3AF !important;
+}
+
+/* 13. Unified styling for primary buttons and tables */
+.btn-primary {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active {
+    background-color: #B91C1C !important;
+    border-color: #B91C1C !important;
+    color: #ffffff !important;
+}
+
+/* Align and prevent wrapping for action buttons in admin tables */
+.table th.text-end, .table td.text-end {
+    white-space: nowrap !important;
+    width: 1%;
+}

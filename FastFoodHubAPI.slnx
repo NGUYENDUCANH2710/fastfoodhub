@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FastFoodHubAPI/FastFoodHubAPI.csproj" />
+  <Project Path="FastFoodHubAPI.Tests/FastFoodHubAPI.Tests.csproj" />
+</Solution>

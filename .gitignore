@@ -1,0 +1,10 @@
+## Ignore Visual Studio temporary files, builds, and tool directories
+.vs/
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Tt]emp/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates

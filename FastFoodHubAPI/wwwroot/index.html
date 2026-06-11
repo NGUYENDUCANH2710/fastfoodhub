@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastFoodHub - Đặt Đồ Ăn Nhanh & Tiện Lợi</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css?v=3.0">
+</head>
+<body>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="appToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top glass-nav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" onclick="showView('home')">
+                <i class="fa-solid fa-burger text-warning me-2 fs-3 brand-icon"></i>
+                <span class="fw-bold fs-4 text-gradient">FastFoodHub</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="nav-home" href="#" onclick="showView('home')">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-menu" href="#" onclick="showView('menu')">Thực đơn</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-about" href="#" onclick="showView('about')">Về chúng tôi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-contact" href="#" onclick="showView('contact')">Liên hệ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" id="nav-cart" href="#" onclick="showView('cart')">
+                            Giỏ hàng
+                            <span class="position-absolute top-10 start-100 translate-middle badge rounded-pill bg-danger d-none" id="cartBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-profile" href="#" onclick="showView('profile')">Cá nhân</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-none" id="nav-admin" href="#" onclick="showView('admin')">Quản trị viên</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div id="userAccountSection" class="text-light d-none">
+                        Chào, <b id="navUsername">User</b>
+                    </div>
+                    <button class="btn btn-warning btn-sm px-4 rounded-pill" id="btnLogin" data-bs-toggle="modal" data-bs-target="#authModal" onclick="showAuthModalTab('login')">Đăng nhập</button>
+                    <button class="btn btn-warning btn-sm px-4 rounded-pill" id="btnRegister" data-bs-toggle="modal" data-bs-target="#authModal" onclick="showAuthModalTab('register')">Đăng ký</button>
+                    <button class="btn btn-warning btn-sm px-4 rounded-pill d-none" id="btnLogout" onclick="logout()">Đăng xuất</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container my-5 py-2">
+
+        <!-- 0. VIEW: HOME (CUSTOMER) -->
+        <section id="view-home" class="app-view">
+            <!-- Hero banner -->
+            <div class="row align-items-center hero-section p-4 p-md-5 rounded-4 text-light mb-5">
+                <div class="col-lg-7">
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-bold"><i class="fa-solid fa-star me-1"></i> FastFoodHub Fast Food</span>
+                    <h1 class="display-3 fw-bold mb-3 header-title">Món Ăn Nóng Hổi,<br>Giao Hàng Tận Nơi!</h1>
+                    <p class="lead mb-4 text-light-sub">Chào mừng bạn đến với FastFoodHub - Nơi hội tụ những món ăn nhanh thơm ngon tuyệt hảo, chế biến sạch sẽ và giao hàng siêu tốc chỉ trong nháy mắt.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <button class="btn btn-warning btn-lg rounded-pill px-4 fw-bold" onclick="showView('menu')"><i class="fa-solid fa-pizza-slice me-2"></i> Đặt Hàng Ngay</button>
+                        <button class="btn btn-outline-light btn-lg rounded-pill px-4" onclick="showView('about')">Tìm Hiểu Thêm</button>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block text-center">
+                    <i class="fa-solid fa-pizza-slice text-warning opacity-75 animate-bounce" style="font-size: 16rem;"></i>
+                </div>
+            </div>
+
+            <!-- Promotional banners -->
+            <h3 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-tags me-2"></i> Khuyến Mãi Đặc Biệt</h3>
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card bg-glass border-0 p-4 text-light h-100 text-center">
+                        <div class="fs-1 text-warning mb-3"><i class="fa-solid fa-ticket"></i></div>
+                        <h5 class="fw-bold mb-2">Giảm 10% Cho Đơn Đầu Tiên</h5>
+                        <p class="small text-muted">Sử dụng mã coupon <b class="text-warning">SAVE10</b> khi thanh toán giỏ hàng của bạn.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-glass border-0 p-4 text-light h-100 text-center">
+                        <div class="fs-1 text-warning mb-3"><i class="fa-solid fa-truck-fast"></i></div>
+                        <h5 class="fw-bold mb-2">Miễn Phí Vận Chuyển</h5>
+                        <p class="small text-muted">Free ship cho tất cả các hóa đơn từ 200,000 đ trong phạm vi 5km quanh trường EIU.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-glass border-0 p-4 text-light h-100 text-center">
+                        <div class="fs-1 text-warning mb-3"><i class="fa-solid fa-cookie-bite"></i></div>
+                        <h5 class="fw-bold mb-2">Combo Trưa Tiết Kiệm</h5>
+                        <p class="small text-muted">Mua 1 Burger kèm nước ngọt chỉ với giá 69k. Áp dụng từ 11:00 - 13:30 mỗi ngày.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brief About Us intro section -->
+            <div class="row align-items-center g-5 mb-5">
+                <div class="col-lg-6">
+                    <i class="fa-solid fa-burger text-warning opacity-25" style="font-size: 20rem; position: absolute; z-index: -1;"></i>
+                    <h3 class="fw-bold mb-4 text-gradient">Về Thương Hiệu FastFoodHub</h3>
+                    <p class="text-light-sub mb-3">Được thành lập với sứ mệnh mang lại những bữa ăn ngon lành, chất lượng cao và nhanh chóng cho sinh viên và giảng viên, FastFoodHub đã không ngừng nỗ lực cải tiến dịch vụ và nâng cao chất lượng món ăn.</p>
+                    <p class="text-light-sub mb-4">Mọi nguyên liệu của chúng tôi đều được lựa chọn kỹ càng, chế biến ngay sau khi nhận được yêu cầu đặt hàng để đảm bảo món ăn đến tay bạn luôn luôn trong tình trạng nóng hổi nhất.</p>
+                    <button class="btn btn-outline-warning rounded-pill px-4" onclick="showView('about')">Xem câu chuyện của chúng tôi</button>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                        <h5 class="fw-bold mb-3 text-warning"><i class="fa-solid fa-clock me-2"></i> Giờ Mở Cửa</h5>
+                        <ul class="list-unstyled mb-0">
+                            <li class="d-flex justify-content-between mb-2"><span>Thứ Hai - Thứ Sáu:</span> <b>08:00 AM - 10:00 PM</b></li>
+                            <li class="d-flex justify-content-between mb-2"><span>Thứ Bảy - Chủ Nhật:</span> <b>09:00 AM - 10:30 PM</b></li>
+                            <li class="d-flex justify-content-between border-top border-secondary pt-2 mt-2"><span>Trạng thái hiện tại:</span> <span class="badge bg-success">Đang Mở Cửa</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Testimonials -->
+            <h3 class="fw-bold mb-4 text-gradient text-center"><i class="fa-solid fa-comments me-2"></i> Khách Hàng Nói Gì Về Chúng Tôi</h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card bg-glass border-0 p-4 text-light h-100">
+                        <div class="text-warning mb-2">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="italic small text-light-sub mb-3">"Món gà rán ở đây siêu giòn, giao hàng cực nhanh, đồ ăn vẫn còn nóng hổi khi nhận được! Sẽ tiếp tục ủng hộ quán dài lâu."</p>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-warning text-dark fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">T</div>
+                            <div>
+                                <h6 class="fw-bold mb-0 small">Nguyễn Minh Tuấn</h6>
+                                <small class="text-muted text-xs">Sinh viên EIU</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-glass border-0 p-4 text-light h-100">
+                        <div class="text-warning mb-2">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="italic small text-light-sub mb-3">"Pizza đế mỏng giòn rụm, topping ngập tràn phô mai béo ngậy. Giao hàng nhanh và phục vụ cực kỳ chu đáo."</p>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-warning text-dark fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">L</div>
+                            <div>
+                                <h6 class="fw-bold mb-0 small">Trần Thị Lan</h6>
+                                <small class="text-muted text-xs">Giảng viên Khoa IT</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-glass border-0 p-4 text-light h-100">
+                        <div class="text-warning mb-2">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                        </div>
+                        <p class="italic small text-light-sub mb-3">"Hệ thống đặt hàng cực kỳ tiện lợi, có mã OTP bảo mật tài khoản qua email rất chuyên nghiệp. Đánh giá 5 sao cho hệ thống!"</p>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-warning text-dark fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">N</div>
+                            <div>
+                                <h6 class="fw-bold mb-0 small">Lê Hoàng Nam</h6>
+                                <small class="text-muted text-xs">Khách hàng thành viên</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. VIEW: MENU (CUSTOMER) -->
+        <section id="view-menu" class="app-view d-none">
+            <!-- Search and category bar -->
+            <div class="row mb-4 align-items-center g-3">
+                <div class="col-md-5">
+                    <div class="input-group search-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" class="form-control bg-transparent border-start-0 text-light" id="searchProductInput" placeholder="Tìm kiếm món ăn yêu thích..." oninput="onSearchInput()">
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end" id="categoryFilterContainer">
+                        <button class="btn btn-warning btn-sm rounded-pill px-3 active" id="btn-cat-all" onclick="filterCategory(null)">Tất cả</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products listing -->
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mt-2" id="productsGrid">
+                <!-- Products will be rendered here dynamically -->
+            </div>
+
+            <!-- Pagination -->
+            <nav class="d-flex justify-content-center mt-5">
+                <ul class="pagination pagination-warning" id="productsPagination">
+                    <!-- Pagination buttons will be rendered here dynamically -->
+                </ul>
+            </nav>
+        </section>
+
+        <!-- 1.5 VIEW: ABOUT US (CUSTOMER) -->
+        <section id="view-about" class="app-view d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="card bg-glass border-0 rounded-4 p-4 p-md-5 text-light text-center mb-4">
+                        <div class="mb-4">
+                            <i class="fa-solid fa-circle-info text-warning" style="font-size: 5rem;"></i>
+                        </div>
+                        <h2 class="fw-bold mb-3 text-gradient">Về Chúng Tôi - Câu Chuyện FastFoodHub</h2>
+                        <p class="lead text-light-sub mb-4">FastFoodHub là dự án xây dựng hệ thống đặt đồ ăn nhanh trực tuyến cho nhà hàng, hướng tới sự tiện lợi, an toàn và tốc độ tối đa cho khách hàng.</p>
+                        <div class="border-top border-secondary my-4"></div>
+                        <div class="row g-4 text-start">
+                            <div class="col-md-6">
+                                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-bowl-food me-2"></i> 100% Nguyên Liệu Sạch</h5>
+                                <p class="small text-muted">Chúng tôi cam kết sử dụng nguyên liệu có nguồn gốc xuất xứ rõ ràng, tươi ngon mỗi ngày và chế biến theo quy trình an toàn vệ sinh thực phẩm nghiêm ngặt.</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-truck-fast me-2"></i> Giao Hàng Siêu Tốc</h5>
+                                <p class="small text-muted">Đội ngũ shipper chuyên nghiệp hoạt động xung quanh trường đại học EIU sẽ mang món ăn đến phòng học, văn phòng hay nhà riêng của bạn nhanh nhất có thể.</p>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Read More Panel -->
+                        <div class="text-center mt-4">
+                            <button class="btn btn-outline-warning rounded-pill px-4" id="btnReadMore" onclick="toggleAboutDetails()">Đọc thêm câu chuyện</button>
+                        </div>
+                        <div id="aboutDetailsPanel" class="text-start mt-4 d-none">
+                            <div class="card bg-dark border-secondary p-4 rounded-3 text-light">
+                                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-users me-2"></i> Nhóm Phát Triển Dự Án</h5>
+                                <p class="small text-muted">FastFoodHub được nghiên cứu và thiết kế bởi nhóm sinh viên Khoa CNTT - Trường Đại học Quốc tế Miền Đông (EIU) nhằm giải quyết nhu cầu chuyển đổi số cho mô hình kinh doanh đồ ăn nhanh.</p>
+                                <p class="small text-muted mb-0">Hệ thống áp dụng kiến trúc RESTful API cho Backend kết hợp giao diện Single Page Application hiện đại ở Frontend để tối ưu thời gian phản hồi và nâng cao trải nghiệm người dùng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. VIEW: CART (CUSTOMER) -->
+        <section id="view-cart" class="app-view d-none">
+            <h2 class="fw-bold mb-4 text-gradient d-flex align-items-center"><i class="fa-solid fa-cart-shopping me-2"></i> Giỏ hàng của bạn</h2>
+            <div class="row g-4">
+                <!-- Cart items list -->
+                <div class="col-lg-8">
+                    <div class="card bg-glass border-0 rounded-4 p-4 table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0" id="cartTable">
+                            <thead>
+                                <tr class="text-muted border-bottom border-secondary">
+                                    <th>Món ăn</th>
+                                    <th>Giá</th>
+                                    <th>Số lượng</th>
+                                    <th class="text-end">Tổng</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartTableBody">
+                                <!-- Cart items will be rendered here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Cart summary -->
+                <div class="col-lg-4">
+                    <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                        <h4 class="fw-bold mb-4">Chi tiết thanh toán</h4>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Tổng tiền hàng:</span>
+                            <span class="fw-bold" id="cartSubtotal">0 đ</span>
+                        </div>
+                        
+                        <!-- Coupon box -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">Áp dụng mã giảm giá:</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control bg-dark border-0 text-light" id="couponCodeInput" placeholder="Nhập mã (Ví dụ: SAVE10)">
+                                <button class="btn btn-warning" type="button" onclick="applyCoupon()">Áp dụng</button>
+                            </div>
+                            <div class="form-text text-success d-none" id="couponStatusMessage"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3 text-success d-none" id="discountSummaryRow">
+                            <span>Chiết khấu (<span id="discountPercent">0</span>%):</span>
+                            <span class="fw-bold" id="cartDiscountAmount">-0 đ</span>
+                        </div>
+                        <hr class="border-secondary my-3">
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fs-5">Tổng thanh toán:</span>
+                            <span class="fs-4 fw-bold text-warning" id="cartGrandTotal">0 đ</span>
+                        </div>
+                        <button class="btn btn-warning w-100 py-3 rounded-pill fw-bold" onclick="openCheckoutModal()"><i class="fa-solid fa-credit-card me-2"></i> Tiến hành thanh toán</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. VIEW: PROFILE & ORDER HISTORY (CUSTOMER - TABBED) -->
+        <section id="view-profile" class="app-view d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-11">
+                    <ul class="nav nav-tabs mb-4 border-secondary" id="profileTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active text-light bg-transparent border-0 px-4 py-2" id="basic-info-tab" data-bs-toggle="tab" data-bs-target="#tab-basic-info" type="button" role="tab"><i class="fa-solid fa-user me-2 text-warning"></i>Thông tin cá nhân</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link text-light bg-transparent border-0 px-4 py-2" id="purchase-history-tab" data-bs-toggle="tab" data-bs-target="#tab-purchase-history" type="button" role="tab"><i class="fa-solid fa-receipt me-2 text-warning"></i>Lịch sử mua hàng</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Tab Content: Basic Info -->
+                        <div class="tab-pane fade show active" id="tab-basic-info" role="tabpanel">
+                            <div class="card bg-glass border-0 rounded-4 p-4 text-light max-width-600 mx-auto">
+                                <h4 class="fw-bold mb-4 d-flex align-items-center"><i class="fa-solid fa-user me-2 text-warning"></i> Thông tin cá nhân</h4>
+                                <form id="profileForm" onsubmit="updateProfile(event)">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Họ và tên</label>
+                                        <input type="text" class="form-control bg-dark border-0 text-light" id="profileName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Tên đăng nhập</label>
+                                        <input type="text" class="form-control bg-dark border-0 text-light" id="profileUsername" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Số điện thoại</label>
+                                        <input type="text" class="form-control bg-dark border-0 text-light" id="profileMobile" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Địa chỉ Email</label>
+                                        <input type="email" class="form-control bg-dark border-0 text-light" id="profileEmail" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Địa chỉ giao hàng</label>
+                                        <input type="text" class="form-control bg-dark border-0 text-light" id="profileAddress" required>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-muted small">Mã bưu điện (PostCode)</label>
+                                        <input type="text" class="form-control bg-dark border-0 text-light" id="profilePostCode" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning w-100 rounded-pill py-2 fw-bold">Cập nhật thông tin</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Tab Content: Purchase History -->
+                        <div class="tab-pane fade" id="tab-purchase-history" role="tabpanel">
+                            <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                                <h4 class="fw-bold mb-4 d-flex align-items-center"><i class="fa-solid fa-receipt me-2 text-warning"></i> Lịch sử mua hàng</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-hover align-middle mb-0" id="orderHistoryTable">
+                                        <thead>
+                                            <tr class="text-muted border-bottom border-secondary">
+                                                <th>Mã đơn</th>
+                                                <th>Món ăn</th>
+                                                <th>Số lượng</th>
+                                                <th>Ngày mua</th>
+                                                <th>Trạng thái</th>
+                                                <th class="text-end">Hành động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="orderHistoryTableBody">
+                                            <!-- Order history items will be rendered here dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. VIEW: CONTACT (CUSTOMER) -->
+        <section id="view-contact" class="app-view d-none">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card bg-glass border-0 rounded-4 p-4 text-light h-100">
+                        <h3 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-envelope me-2"></i> Gửi ý kiến liên hệ</h3>
+                        <form id="publicContactForm" onsubmit="submitPublicContact(event)">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Họ và tên của bạn</label>
+                                <input type="text" class="form-control bg-dark border-0 text-light" id="pubContactName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Địa chỉ Email</label>
+                                <input type="email" class="form-control bg-dark border-0 text-light" id="pubContactEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Tiêu đề ý kiến</label>
+                                <input type="text" class="form-control bg-dark border-0 text-light" id="pubContactSubject" required placeholder="Gợi ý món ăn mới, phản ánh...">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted small">Nội dung chi tiết</label>
+                                <textarea class="form-control bg-dark border-0 text-light" id="pubContactMessage" rows="4" required placeholder="Nhập nội dung tin nhắn gửi tới ban quản trị..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 rounded-pill py-2 fw-bold">Gửi tin nhắn liên hệ</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-glass border-0 rounded-4 p-4 text-light h-100 d-flex flex-column">
+                        <h3 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-map-location-dot me-2"></i> Bản đồ chỉ đường</h3>
+                        <div class="flex-grow-1" style="min-height: 350px;">
+                            <iframe 
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.1438994520776!2d106.66699307480879!3d11.027877289136113!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174d10e527d2bf9%3A0x6e2df4bb1cb624c9!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBRdeG7kWMgdOG6vyBNaeG7gW4gxJDDtG5nIChFSVUp!5e0!3m2!1svi!2s!4v1718012345678!5m2!1svi!2s" 
+                                width="100%" 
+                                height="100%" 
+                                style="border:0; border-radius: 12px; min-height: 350px;" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. VIEW: ORDER INVOICE (ORDER SUCCESS) -->
+        <section id="view-invoice" class="app-view d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <!-- Printable Invoice Card -->
+                    <div class="card bg-white text-dark rounded-4 p-4 p-md-5 border-0 shadow-lg invoice-print-box" id="invoiceCard">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <h2 class="fw-bold text-orange mb-1"><i class="fa-solid fa-burger me-2"></i>FastFoodHub</h2>
+                                <p class="text-muted small mb-0">Đường Nam Kỳ Khởi Nghĩa, Định Hoà, Thủ Dầu Một, Bình Dương</p>
+                                <p class="text-muted small mb-0">Hotline: 0123.456.789 | support@fastfoodhub.com</p>
+                            </div>
+                            <div class="text-end">
+                                <h4 class="fw-bold mb-1">HÓA ĐƠN MUA HÀNG</h4>
+                                <span class="badge bg-orange text-white" id="invPaymentMode">Thẻ tín dụng</span>
+                            </div>
+                        </div>
+                        <div class="border-top border-2 border-orange my-3"></div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-sm-6">
+                                <h6 class="fw-bold text-muted mb-2">HÓA ĐƠN CHO:</h6>
+                                <p class="mb-0 fw-bold" id="invCustName">Nguyễn Đức Anh</p>
+                                <p class="mb-0 text-muted small" id="invCustMobile">0909.123.456</p>
+                                <p class="mb-0 text-muted small" id="invCustAddress">Ký túc xá EIU, Thủ Dầu Một, Bình Dương</p>
+                            </div>
+                            <div class="col-sm-6 text-sm-end">
+                                <h6 class="fw-bold text-muted mb-2">THÔNG TIN CHI TIẾT:</h6>
+                                <p class="mb-0">Mã thanh toán: <b id="invPaymentId">#12</b></p>
+                                <p class="mb-0">Ngày đặt hàng: <b id="invOrderDate">11/06/2026</b></p>
+                                <p class="mb-0">Mã đơn hệ thống: <span class="small fw-bold text-orange" id="invOrderNo">ORD-1234567890</span></p>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Món ăn</th>
+                                        <th class="text-center">Đơn giá</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invItemsBody">
+                                    <!-- Invoice items will be loaded here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row justify-content-end mb-4">
+                            <div class="col-md-5 text-end">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Tạm tính:</span>
+                                    <span class="fw-bold" id="invSubtotal">0 đ</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2 text-danger d-none" id="invDiscountRow">
+                                    <span>Mã giảm giá (<span id="invDiscountPercent">0</span>%):</span>
+                                    <span class="fw-bold" id="invDiscountAmount">-0 đ</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="fw-bold">Tổng thanh toán:</h5>
+                                    <h5 class="fw-bold text-orange" id="invGrandTotal">0 đ</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center border-top pt-4 text-muted small">
+                            <p class="mb-1">Cảm ơn bạn đã lựa chọn FastFoodHub. Chúc bạn ngon miệng!</p>
+                            <p class="mb-0">Hóa đơn này được tạo tự động bởi hệ thống FastFoodHub.</p>
+                        </div>
+                    </div>
+
+                    <!-- Print & Back buttons (Hidden during printing) -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 print-hide">
+                        <button class="btn btn-outline-warning rounded-pill px-4" onclick="showView('menu')"><i class="fa-solid fa-arrow-left me-2"></i> Quay lại thực đơn</button>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-secondary rounded-pill px-4" onclick="downloadInvoicePDF()"><i class="fa-solid fa-file-pdf me-2"></i> Tải PDF</button>
+                            <button class="btn btn-warning rounded-pill px-4 fw-bold" onclick="window.print()"><i class="fa-solid fa-print me-2"></i> In hóa đơn</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. VIEW: ADMIN DASHBOARD (ADMIN ONLY) -->
+        <section id="view-admin" class="app-view d-none">
+            <div class="row g-4">
+                <!-- Admin Sidebar Navigation -->
+                <div class="col-lg-3">
+                    <div class="card bg-glass border-0 rounded-4 p-3 text-light admin-sidebar">
+                        <div class="text-center mb-4 py-2 border-bottom border-secondary">
+                            <i class="fa-solid fa-user-tie text-warning fs-1 mb-2"></i>
+                            <h5 class="fw-bold mb-0 text-warning">Trang Quản Trị</h5>
+                            <small class="text-white fw-bold opacity-75">FastFoodHub Dashboard</small>
+                        </div>
+                        <div class="nav flex-column nav-pills" role="tablist">
+                            <button class="nav-link active text-start rounded-pill mb-2 px-3" onclick="showAdminTab('dashboard')"><i class="fa-solid fa-chart-line me-2"></i> Dashboard & Báo cáo</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('categories')"><i class="fa-solid fa-list me-2"></i> Categories</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('products')"><i class="fa-solid fa-burger me-2"></i> Product</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('orders')"><i class="fa-solid fa-truck me-2"></i> Update Status</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('users')"><i class="fa-solid fa-users me-2"></i> Users</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('contacts')"><i class="fa-solid fa-comment-dots me-2"></i> Contact</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('coupons')"><i class="fa-solid fa-ticket me-2"></i> Coupons</button>
+                            <button class="nav-link text-start rounded-pill mb-2 px-3" onclick="showAdminTab('audit')"><i class="fa-solid fa-shield-halved me-2"></i> Audit Logs</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab Contents -->
+                <div class="col-lg-9">
+                    <!-- Tab: Dashboard / Selling Report -->
+                    <div id="admin-tab-dashboard" class="admin-tab-content">
+                        <!-- Summary Cards -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6 col-md-3">
+                                <div class="card bg-glass border-0 p-3 text-light text-center">
+                                    <h6 class="text-white fw-bold small text-uppercase opacity-75">Danh mục</h6>
+                                    <h3 class="fw-bold text-warning" id="adminTotalCats">0</h3>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="card bg-glass border-0 p-3 text-light text-center">
+                                    <h6 class="text-white fw-bold small text-uppercase opacity-75">Sản phẩm</h6>
+                                    <h3 class="fw-bold text-warning" id="adminTotalProds">0</h3>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="card bg-glass border-0 p-3 text-light text-center">
+                                    <h6 class="text-white fw-bold small text-uppercase opacity-75">Đơn hàng</h6>
+                                    <h3 class="fw-bold text-warning" id="adminTotalOrders">0</h3>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="card bg-glass border-0 p-3 text-light text-center">
+                                    <h6 class="text-white fw-bold small text-uppercase opacity-75">Tổng doanh thu</h6>
+                                    <h5 class="fw-bold text-success text-truncate mt-1" id="adminTotalRevenue">0 đ</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Revenue Chart -->
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light mb-4">
+                            <h4 class="fw-bold mb-4"><i class="fa-solid fa-chart-line me-1 text-white"></i> Biểu đồ doanh thu hàng ngày</h4>
+                            <div style="height: 300px; width: 100%;">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Date range search selling report table -->
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                            <h4 class="fw-bold mb-4"><i class="fa-solid fa-file-invoice-dollar me-2 text-warning"></i> Báo cáo doanh số chi tiết (Selling Report)</h4>
+                            <div class="row g-3 align-items-end mb-4">
+                                <div class="col-md-4">
+                                    <label class="form-label text-muted small">Từ ngày (From Date)</label>
+                                    <input type="date" class="form-control bg-dark border-0 text-light" id="reportFromDate">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-muted small">Đến ngày (To Date)</label>
+                                    <input type="date" class="form-control bg-dark border-0 text-light" id="reportToDate">
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-warning w-100" onclick="searchSellingReport()"><i class="fa-solid fa-magnifying-glass me-1"></i> Tìm kiếm</button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 g-2">
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'report')">Copy</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'report')">CSV</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'report')">PDF</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                                </div>
+                                <div class="text-end text-success fw-bold">
+                                    Doanh thu kỳ báo cáo: <span id="reportPeriodTotal" class="fs-5">0 đ</span>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0" id="adminReportTable">
+                                    <thead>
+                                        <tr class="text-muted border-bottom border-secondary">
+                                            <th>Mã đơn</th>
+                                            <th>Khách hàng</th>
+                                            <th>Sản phẩm</th>
+                                            <th>Đơn giá</th>
+                                            <th>Số lượng</th>
+                                            <th>Tổng</th>
+                                            <th>Ngày bán</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminReportTableBody">
+                                        <!-- Report rows will be loaded here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Categories (Split-pane layout: Left form, Right table) -->
+                    <div id="admin-tab-categories" class="admin-tab-content d-none">
+                        <!-- Breadcrumb header -->
+                        <div class="admin-header-bar p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-white"><i class="fa-solid fa-folder me-2"></i> Category CRUD</span>
+                            <small class="text-white-50">Home / Breadcrumb / Category</small>
+                        </div>
+                        <div class="row g-4">
+                            <!-- Left: Category Form -->
+                            <div class="col-lg-4">
+                                <div class="card bg-glass border-0 rounded-4 p-4 text-light h-100">
+                                    <h5 class="fw-bold mb-4 text-warning border-bottom border-secondary pb-2">Category</h5>
+                                    <form id="adminCategoryForm" onsubmit="saveCategory(event)">
+                                        <input type="hidden" id="adminCatId">
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted small">Category Name</label>
+                                            <input type="text" class="form-control bg-dark border-0 text-light" id="adminCatName" required placeholder="Enter Category Name">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted small">Category Image</label>
+                                            <input type="file" class="form-control bg-dark border-0 text-light" id="adminCatFile" onchange="uploadImageFile(this, 'adminCatImageUrl')">
+                                            <input type="hidden" id="adminCatImageUrl" required>
+                                            <div class="mt-2 text-center">
+                                                <img src="" id="adminCatImagePreview" class="img-thumbnail bg-dark d-none" style="height: 80px; object-fit: cover;">
+                                            </div>
+                                        </div>
+                                        <div class="mb-4 form-check">
+                                            <input type="checkbox" class="form-check-input" id="adminCatActive" checked>
+                                            <label class="form-check-label text-light small" for="adminCatActive">IsActive</label>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary btn-sm flex-fill py-2 fw-bold" id="btnSaveCat">Add</button>
+                                            <button type="button" class="btn btn-secondary btn-sm flex-fill py-2 fw-bold" onclick="clearCategoryForm()">Clear</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <!-- Right: Category List Table -->
+                            <div class="col-lg-8">
+                                <div class="card bg-glass border-0 rounded-4 p-4 text-light h-100">
+                                    <h5 class="fw-bold mb-4 text-warning border-bottom border-secondary pb-2">Category Lists</h5>
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 g-2">
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'cat')">Copy</button>
+                                            <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'cat')">CSV</button>
+                                            <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'cat')">PDF</button>
+                                            <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                                        </div>
+                                        <div class="search-group py-1 px-3" style="width: auto;">
+                                            <input type="text" class="bg-transparent border-0 text-light small" id="searchCatInput" placeholder="Search..." oninput="onSearchCat()">
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-hover align-middle mb-0" id="adminCategoriesTable">
+                                            <thead>
+                                                <tr class="text-muted border-bottom border-secondary">
+                                                    <th>Name</th>
+                                                    <th>Image</th>
+                                                    <th>IsActive</th>
+                                                    <th>CreatedDate</th>
+                                                    <th class="text-end">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="adminCategoriesTableBody">
+                                                <!-- Admin categories will be rendered here dynamically -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Products (Split-pane layout: Left form, Right table) -->
+                    <div id="admin-tab-products" class="admin-tab-content d-none">
+                        <!-- Breadcrumb header -->
+                        <div class="admin-header-bar p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-white"><i class="fa-solid fa-burger me-2"></i> Product CRUD</span>
+                            <small class="text-white-50">Home / Breadcrumb / Product</small>
+                        </div>
+                        <div class="row g-4">
+                            <!-- Left: Product Form -->
+                            <div class="col-lg-4">
+                                <div class="card bg-glass border-0 rounded-4 p-4 text-light h-100">
+                                    <h5 class="fw-bold mb-3 text-warning border-bottom border-secondary pb-2">Product</h5>
+                                    <form id="adminProductForm" onsubmit="saveProduct(event)">
+                                        <input type="hidden" id="adminProdId">
+                                        <div class="mb-2">
+                                            <label class="form-label text-muted small">Product Name</label>
+                                            <input type="text" class="form-control bg-dark border-0 text-light form-control-sm" id="adminProdName" required placeholder="Enter Product Name">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label text-muted small">Category</label>
+                                            <select class="form-select bg-dark border-0 text-light form-select-sm" id="adminProdCategoryId" required>
+                                                <!-- Categories dropdown will be loaded here dynamically -->
+                                            </select>
+                                        </div>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-6">
+                                                <label class="form-label text-muted small">Price (đ)</label>
+                                                <input type="number" class="form-control bg-dark border-0 text-light form-control-sm" id="adminProdPrice" required min="0" placeholder="Price">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label text-muted small">Stock Qty</label>
+                                                <input type="number" class="form-control bg-dark border-0 text-light form-control-sm" id="adminProdQty" required min="0" placeholder="Qty">
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label text-muted small">Product Image</label>
+                                            <input type="file" class="form-control bg-dark border-0 text-light form-control-sm" id="adminProdFile" onchange="uploadImageFile(this, 'adminProdImageUrl')">
+                                            <input type="hidden" id="adminProdImageUrl" required>
+                                            <div class="mt-2 text-center">
+                                                <img src="" id="adminProdImagePreview" class="img-thumbnail bg-dark d-none" style="height: 60px; object-fit: cover;">
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label text-muted small">Description</label>
+                                            <textarea class="form-control bg-dark border-0 text-light form-control-sm" id="adminProdDescription" rows="2" placeholder="Description"></textarea>
+                                        </div>
+                                        <div class="mb-3 form-check">
+                                            <input type="checkbox" class="form-check-input" id="adminProdActive" checked>
+                                            <label class="form-check-label text-light small" for="adminProdActive">IsActive</label>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary btn-sm flex-fill py-2 fw-bold" id="btnSaveProd">Add</button>
+                                            <button type="button" class="btn btn-secondary btn-sm flex-fill py-2 fw-bold" onclick="clearProductForm()">Clear</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <!-- Right: Product List Table -->
+                            <div class="col-lg-8">
+                                <div class="card bg-glass border-0 rounded-4 p-4 text-light h-100">
+                                    <h5 class="fw-bold mb-4 text-warning border-bottom border-secondary pb-2">Product Lists</h5>
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 g-2">
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'prod')">Copy</button>
+                                            <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'prod')">CSV</button>
+                                            <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'prod')">PDF</button>
+                                            <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                                        </div>
+                                        <div class="search-group py-1 px-3" style="width: auto;">
+                                            <input type="text" class="bg-transparent border-0 text-light small" id="searchProdAdminInput" placeholder="Search..." oninput="onSearchProdAdmin()">
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-hover align-middle mb-0" id="adminProductsTable">
+                                            <thead>
+                                                <tr class="text-muted border-bottom border-secondary">
+                                                    <th>Name</th>
+                                                    <th>Image</th>
+                                                    <th>Category</th>
+                                                    <th>Price</th>
+                                                    <th>Stock</th>
+                                                    <th>IsActive</th>
+                                                    <th class="text-end">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="adminProductsTableBody">
+                                                <!-- Admin products will be rendered here dynamically -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Orders (Update Status) -->
+                    <div id="admin-tab-orders" class="admin-tab-content d-none">
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                            <h4 class="fw-bold mb-4"><i class="fa-solid fa-truck me-1 text-warning"></i> Product Delivery Status / Update Status</h4>
+                            <div class="d-flex gap-1 mb-3">
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'orders')">Copy</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'orders')">CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'orders')">PDF</button>
+                                <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0" id="adminOrdersTable">
+                                    <thead>
+                                        <tr class="text-muted border-bottom border-secondary">
+                                            <th>Mã đơn</th>
+                                            <th>Khách hàng</th>
+                                            <th>Món ăn</th>
+                                            <th>Số lượng</th>
+                                            <th>Trạng thái</th>
+                                            <th>Cập nhật trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminOrdersTableBody">
+                                        <!-- Admin orders will be rendered here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Users -->
+                    <div id="admin-tab-users" class="admin-tab-content d-none">
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                            <h4 class="fw-bold mb-4"><i class="fa-solid fa-users me-1 text-warning"></i> User's List / Users</h4>
+                            <div class="d-flex gap-1 mb-3">
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'users')">Copy</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'users')">CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'users')">PDF</button>
+                                <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0" id="adminUsersTable">
+                                    <thead>
+                                        <tr class="text-muted border-bottom border-secondary">
+                                            <th>ID</th>
+                                            <th>Tên đăng nhập</th>
+                                            <th>Họ tên</th>
+                                            <th>Email</th>
+                                            <th>Số điện thoại</th>
+                                            <th>Quyền (Role)</th>
+                                            <th>Ngày tạo</th>
+                                            <th class="text-end">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersTableBody">
+                                        <!-- Admin users will be rendered here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Contacts / Feedback Queries -->
+                    <div id="admin-tab-contacts" class="admin-tab-content d-none">
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                            <h4 class="fw-bold mb-4"><i class="fa-solid fa-comment-dots me-1 text-warning"></i> User's Feedback/Query / Contact</h4>
+                            <div class="d-flex gap-1 mb-3">
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'contacts')">Copy</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'contacts')">CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'contacts')">PDF</button>
+                                <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0" id="adminContactsTable">
+                                    <thead>
+                                        <tr class="text-muted border-bottom border-secondary">
+                                            <th>Người gửi</th>
+                                            <th>Email</th>
+                                            <th>Tiêu đề</th>
+                                            <th>Nội dung tin nhắn</th>
+                                            <th>Ngày gửi</th>
+                                            <th class="text-end">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminContactsTableBody">
+                                        <!-- Admin contacts will be rendered here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Coupons -->
+                    <div id="admin-tab-coupons" class="admin-tab-content d-none">
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="fw-bold mb-0"><i class="fa-solid fa-ticket me-1 text-warning"></i> Quản lý mã giảm giá (Coupon)</h4>
+                                <button class="btn btn-warning btn-sm rounded-pill px-3" onclick="openAddCouponModal()"><i class="fa-solid fa-plus me-1"></i> Tạo Coupon</button>
+                            </div>
+                            <div class="d-flex gap-1 mb-3">
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('copy', 'coupons')">Copy</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('csv', 'coupons')">CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportData('pdf', 'coupons')">PDF</button>
+                                <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0" id="adminCouponsTable">
+                                    <thead>
+                                        <tr class="text-muted border-bottom border-secondary">
+                                            <th>Mã Code</th>
+                                            <th>Phần trăm giảm</th>
+                                            <th>Hạn dùng</th>
+                                            <th>Trạng thái</th>
+                                            <th class="text-end">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminCouponsTableBody">
+                                        <!-- Admin coupons will be rendered here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Audit Logs -->
+                    <div id="admin-tab-audit" class="admin-tab-content d-none">
+                        <div class="card bg-glass border-0 rounded-4 p-4 text-light">
+                            <h4 class="fw-bold mb-4"><i class="fa-solid fa-shield-halved me-1 text-warning"></i> Nhật ký hoạt động hệ thống (Audit Logs)</h4>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0" id="adminAuditTable">
+                                    <thead>
+                                        <tr class="text-muted border-bottom border-secondary">
+                                            <th>ID</th>
+                                            <th>Thao tác</th>
+                                            <th>Bảng đích</th>
+                                            <th>Bản ghi ID</th>
+                                            <th>Bởi User ID</th>
+                                            <th>Thời gian</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminAuditTableBody">
+                                        <!-- Audit logs will be rendered here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-muted py-5 mt-5 border-top border-secondary footer-box">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="text-white fw-bold mb-3"><i class="fa-solid fa-burger text-warning me-2"></i>FastFoodHub</h5>
+                    <p class="small text-muted mb-0">FastFoodHub là hệ thống đặt thức ăn nhanh chất lượng cao, phục vụ nhanh chóng và tiện lợi, mang đến trải nghiệm chuyển đổi số ẩm thực hiện đại cho sinh viên và cán bộ giảng viên EIU.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-white fw-bold mb-3"><i class="fa-solid fa-address-book text-warning me-2"></i>Thông tin liên hệ</h5>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li class="mb-2"><i class="fa-solid fa-location-dot me-2 text-warning"></i>Đường Nam Kỳ Khởi Nghĩa, Hòa Phú, Thủ Dầu Một, Bình Dương</li>
+                        <li class="mb-2"><i class="fa-solid fa-phone me-2 text-warning"></i>0274 222 0341</li>
+                        <li><i class="fa-solid fa-envelope me-2 text-warning"></i>support@fastfoodhub.com</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-white fw-bold mb-3"><i class="fa-solid fa-clock text-warning me-2"></i>Giờ hoạt động</h5>
+                    <p class="small text-muted mb-1">Thứ Hai - Thứ Sáu: 08:00 AM - 10:00 PM</p>
+                    <p class="small text-muted mb-3">Thứ Bảy - Chủ Nhật: 09:00 AM - 10:30 PM</p>
+                    <div class="d-flex gap-3 fs-5">
+                        <a href="#" class="text-muted text-warning-hover"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" class="text-muted text-warning-hover"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="text-muted text-warning-hover"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary text-center pt-4 mt-4 small">
+                <p class="mb-1">© 2026 FastFoodHub.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- MODAL 1: AUTH (LOGIN / REGISTER / VERIFY OTP) -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-glass-modal text-light border-0 rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <!-- Nav Tabs for Auth -->
+                    <ul class="nav nav-tabs w-100 border-bottom border-secondary" id="authTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active text-light bg-transparent border-0" id="login-tab" data-bs-toggle="tab" data-bs-target="#tab-login" type="button" role="tab">Đăng nhập</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link text-light bg-transparent border-0" id="register-tab" data-bs-toggle="tab" data-bs-target="#tab-register" type="button" role="tab">Đăng ký</button>
+                        </li>
+                        <li class="nav-item d-none" role="presentation" id="otpTabNavItem">
+                            <button class="nav-link text-warning bg-transparent border-0" id="otp-tab" data-bs-toggle="tab" data-bs-target="#tab-otp" type="button" role="tab">Xác thực OTP</button>
+                        </li>
+                    </ul>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="tab-content mt-3">
+                        <!-- Tab: Login -->
+                        <div class="tab-pane fade show active" id="tab-login" role="tabpanel">
+                            <form id="loginForm" onsubmit="loginUser(event)">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small">Tên đăng nhập</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="loginUsername" required placeholder="Nhập username">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label text-muted small">Mật khẩu</label>
+                                    <input type="password" class="form-control bg-dark border-0 text-light" id="loginPassword" required placeholder="Nhập password">
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 py-2 rounded-pill fw-bold">Xác nhận đăng nhập</button>
+                            </form>
+                        </div>
+                        <!-- Tab: Register -->
+                        <div class="tab-pane fade" id="tab-register" role="tabpanel">
+                            <form id="registerForm" onsubmit="registerUser(event)">
+                                <div class="mb-2">
+                                    <label class="form-label text-muted small">Họ và tên</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="regName" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label text-muted small">Tên đăng nhập</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="regUsername" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label text-muted small">Địa chỉ Email</label>
+                                    <input type="email" class="form-control bg-dark border-0 text-light" id="regEmail" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label text-muted small">Mật khẩu</label>
+                                    <input type="password" class="form-control bg-dark border-0 text-light" id="regPassword" required placeholder="Tối thiểu 6 ký tự">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label text-muted small">Số điện thoại</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="regMobile" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label text-muted small">Địa chỉ giao hàng</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="regAddress" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label text-muted small">Mã bưu điện (PostCode)</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="regPostCode" required>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 py-2 rounded-pill fw-bold">Đăng ký & Nhận mã OTP</button>
+                            </form>
+                        </div>
+                        <!-- Tab: OTP Verification -->
+                        <div class="tab-pane fade" id="tab-otp" role="tabpanel">
+                            <div class="alert alert-warning border-0 bg-dark text-warning small" role="alert">
+                                Vui lòng kiểm tra email của bạn để lấy mã OTP và hoàn tất kích hoạt tài khoản.
+                            </div>
+                            <form id="otpForm" onsubmit="verifyOtp(event)">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small">Địa chỉ Email</label>
+                                    <input type="email" class="form-control bg-dark border-0 text-light" id="otpEmail" required readonly>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label text-muted small">Mã xác thực OTP (6 chữ số)</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light text-center fs-4 letter-spacing-5" id="otpCode" required maxlength="6" pattern="\d{6}">
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 py-2 rounded-pill fw-bold">Kích hoạt tài khoản</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: PRODUCT DETAIL & REVIEWS -->
+    <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content bg-glass-modal text-light border-0 rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h4 class="modal-title fw-bold text-gradient" id="detailProductName">Chi tiết món ăn</h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <!-- Product Details info -->
+                        <div class="col-md-5">
+                            <img src="" id="detailProductImage" class="img-fluid rounded-4 mb-3 border border-secondary" alt="" style="width: 100%; height: 220px; object-fit: cover;">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Giá bán:</span>
+                                <span class="fw-bold text-warning fs-5" id="detailProductPrice">0 đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Còn lại trong kho:</span>
+                                <span class="badge bg-secondary" id="detailProductQuantity">0 món</span>
+                            </div>
+                            <div class="mb-2 text-muted small">Mô tả món ăn:</div>
+                            <p id="detailProductDescription" class="small text-light-sub"></p>
+                        </div>
+                        
+                        <!-- Product Reviews -->
+                        <div class="col-md-7 border-start border-secondary ps-md-4">
+                            <h5 class="fw-bold mb-3 d-flex justify-content-between align-items-center">
+                                <span>Khách hàng đánh giá</span>
+                                <span class="text-warning small fs-6" id="detailAverageRating"></span>
+                            </h5>
+                            <!-- Write a review form (Shown if user is logged in) -->
+                            <div class="card bg-dark border-0 p-3 rounded-3 mb-3 d-none" id="writeReviewCard">
+                                <h6 class="small fw-bold text-warning mb-2">Viết đánh giá của bạn:</h6>
+                                <form id="reviewForm" onsubmit="submitReview(event)">
+                                    <input type="hidden" id="reviewProductId">
+                                    <div class="mb-2 d-flex align-items-center gap-2">
+                                        <span class="small text-muted">Số sao:</span>
+                                        <select class="form-select form-select-sm bg-dark border-secondary text-light w-auto" id="reviewRating" required>
+                                            <option value="5">⭐⭐⭐⭐⭐ (5 sao)</option>
+                                            <option value="4">⭐⭐⭐⭐ (4 sao)</option>
+                                            <option value="3">⭐⭐⭐ (3 sao)</option>
+                                            <option value="2">⭐⭐ (2 sao)</option>
+                                            <option value="1">⭐ (1 sao)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <textarea class="form-control form-control-sm bg-dark border-secondary text-light" id="reviewComment" rows="2" placeholder="Nhập ý kiến bình luận của bạn..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning btn-sm rounded-pill px-3">Gửi đánh giá</button>
+                                </form>
+                            </div>
+
+                            <div style="max-height: 250px; overflow-y: auto;" id="reviewsList" class="pe-2">
+                                <!-- Reviews will be rendered here dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CHECKOUT FORM -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-glass-modal text-light border-0 rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h4 class="modal-title fw-bold text-gradient"><i class="fa-solid fa-credit-card me-2"></i> Xác nhận đặt hàng</h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="checkoutForm" onsubmit="processCheckout(event)">
+                        <!-- Payment Mode Tabs/Radio -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small d-block">Phương thức thanh toán</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="paymentMode" id="chkPayModeCard" value="Card" checked onchange="toggleCheckoutPaymentFields()">
+                                <label class="btn btn-outline-warning" for="chkPayModeCard"><i class="fa-solid fa-credit-card me-1"></i> Thẻ tín dụng</label>
+
+                                <input type="radio" class="btn-check" name="paymentMode" id="chkPayModeCOD" value="COD" onchange="toggleCheckoutPaymentFields()">
+                                <label class="btn btn-outline-warning" for="chkPayModeCOD"><i class="fa-solid fa-truck-fast me-1"></i> Trả tiền khi nhận (COD)</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Họ và tên người nhận</label>
+                            <input type="text" class="form-control bg-dark border-0 text-light" id="chkPayerName" required placeholder="Họ và tên">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Số điện thoại liên hệ</label>
+                            <input type="text" class="form-control bg-dark border-0 text-light" id="chkMobile" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Địa chỉ nhận hàng</label>
+                            <input type="text" class="form-control bg-dark border-0 text-light" id="chkAddress" required>
+                        </div>
+
+                        <!-- Credit Card details container -->
+                        <div id="creditCardDetailsContainer">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Tên chủ thẻ (Card Name)</label>
+                                <input type="text" class="form-control bg-dark border-0 text-light text-uppercase" id="chkName" placeholder="NGUYEN DUC ANH">
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-8">
+                                    <label class="form-label text-muted small">Số thẻ thanh toán (Card No)</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="chkCardNo" placeholder="1234567890123456" maxlength="16">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label text-muted small">Hạn dùng (Expiry)</label>
+                                    <input type="text" class="form-control bg-dark border-0 text-light" id="chkExpiry" placeholder="MM/YY" maxlength="5">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded bg-dark border border-secondary">
+                            <span class="fs-6 text-muted">Số tiền thanh toán:</span>
+                            <span class="fs-4 fw-bold text-warning" id="checkoutAmount">0 đ</span>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 py-3 rounded-pill fw-bold"><i class="fa-solid fa-lock me-1"></i> Xác nhận và Đặt hàng</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: ADMIN ADD COUPON -->
+    <div class="modal fade" id="adminCouponModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-glass-modal text-light border-0 rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h4 class="modal-title fw-bold text-gradient">Tạo mã giảm giá mới</h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="adminCouponForm" onsubmit="saveCoupon(event)">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Mã giảm giá (Code)</label>
+                            <input type="text" class="form-control bg-dark border-0 text-light text-uppercase" id="adminCpnCode" required placeholder="SAVE20">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Phần trăm giảm giá (%)</label>
+                            <input type="number" class="form-control bg-dark border-0 text-light" id="adminCpnPercent" required min="1" max="100" placeholder="20">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">Ngày hết hạn (Expiry Date)</label>
+                            <input type="date" class="form-control bg-dark border-0 text-light" id="adminCpnExpiry" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 py-2 rounded-pill fw-bold">Tạo Coupon</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom JS Scripts -->
+    <script src="js/auth.js?v=3.0"></script>
+    <script src="js/admin.js?v=3.0"></script>
+    <script src="js/app.js?v=3.0"></script>
+</body>
+</html>
