@@ -24,11 +24,17 @@ public partial class FastfooddbContext : DbContext
 
     public virtual DbSet<Order> Orders { get; set; }
 
+    public virtual DbSet<OrderDetail> OrderDetails { get; set; }
+
     public virtual DbSet<Payment> Payments { get; set; }
 
     public virtual DbSet<Product> Products { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<Role> Roles { get; set; }
+
+    public virtual DbSet<UserRole> UserRoles { get; set; }
 
     public virtual DbSet<Coupon> Coupons { get; set; }
 
@@ -98,27 +104,28 @@ public partial class FastfooddbContext : DbContext
 
         modelBuilder.Entity<Order>(entity =>
         {
-            entity.HasKey(e => e.OrderDetailsId).HasName("PRIMARY");
-
+            entity.HasKey(e => e.OrderId).HasName("PRIMARY");
             entity.ToTable("orders");
 
             entity.HasIndex(e => e.OrderNo, "OrderNo").IsUnique();
-
-            entity.HasIndex(e => e.ProductId, "ProductId");
-
             entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => e.PaymentId, "PaymentId");
+            entity.HasIndex(e => e.CouponId, "CouponId");
 
             entity.Property(e => e.OrderDate).HasColumnType("datetime");
             entity.Property(e => e.OrderNo).HasMaxLength(100);
             entity.Property(e => e.Status).HasMaxLength(50);
-
-            entity.HasOne(d => d.Product).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("orders_ibfk_1");
+            entity.Property(e => e.TotalAmount).HasPrecision(10, 2);
 
             entity.HasOne(d => d.User).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("orders_ibfk_2");
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_orders_users");
+
+            entity.HasOne(d => d.Payment).WithMany(p => p.Orders)
+                .HasForeignKey(d => d.PaymentId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_orders_payment");
 
             entity.HasOne(d => d.Coupon).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.CouponId)
@@ -126,17 +133,36 @@ public partial class FastfooddbContext : DbContext
                 .HasConstraintName("fk_orders_coupons");
         });
 
+        modelBuilder.Entity<OrderDetail>(entity =>
+        {
+            entity.HasKey(e => e.OrderDetailId).HasName("PRIMARY");
+            entity.ToTable("order_details");
+
+            entity.HasIndex(e => e.OrderId, "OrderId");
+            entity.HasIndex(e => e.ProductId, "ProductId");
+
+            entity.Property(e => e.UnitPrice).HasPrecision(10, 2);
+
+            entity.HasOne(d => d.Order).WithMany(p => p.OrderDetails)
+                .HasForeignKey(d => d.OrderId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_order_details_orders");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.OrderDetails)
+                .HasForeignKey(d => d.ProductId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_order_details_products");
+        });
+
         modelBuilder.Entity<Payment>(entity =>
         {
             entity.HasKey(e => e.PaymentId).HasName("PRIMARY");
-
             entity.ToTable("payment");
 
-            entity.Property(e => e.Address).HasColumnType("text");
-            entity.Property(e => e.CardNo).HasMaxLength(50);
-            entity.Property(e => e.ExpiryDate).HasMaxLength(50);
-            entity.Property(e => e.Name).HasMaxLength(50);
             entity.Property(e => e.PaymentMode).HasMaxLength(50);
+            entity.Property(e => e.TransactionId).HasMaxLength(100);
+            entity.Property(e => e.PaymentStatus).HasMaxLength(50);
+            entity.Property(e => e.PaymentDate).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -177,13 +203,11 @@ public partial class FastfooddbContext : DbContext
             entity.Property(e => e.Email).HasMaxLength(50);
             entity.Property(e => e.ImageUrl).HasColumnType("text");
             entity.Property(e => e.IsVerified).HasDefaultValueSql("'0'");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
             entity.Property(e => e.Mobile).HasMaxLength(50);
             entity.Property(e => e.Name).HasMaxLength(50);
             entity.Property(e => e.Password).HasMaxLength(100);
             entity.Property(e => e.PostCode).HasMaxLength(20);
-            entity.Property(e => e.Role)
-                .HasMaxLength(20)
-                .HasDefaultValueSql("'user'");
             entity.Property(e => e.Username).HasMaxLength(50);
             entity.Property(e => e.VerificationCode).HasMaxLength(6);
         });
@@ -241,6 +265,36 @@ public partial class FastfooddbContext : DbContext
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("fk_reviews_users");
+        });
+
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.HasKey(e => e.RoleId).HasName("PRIMARY");
+
+            entity.ToTable("roles");
+
+            entity.HasIndex(e => e.RoleName, "UQ_roles_Name").IsUnique();
+
+            entity.Property(e => e.RoleName).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            entity.HasKey(e => e.UserRoleId).HasName("PRIMARY");
+
+            entity.ToTable("user_roles");
+
+            entity.HasIndex(e => new { e.UserId, e.RoleId }, "UQ_user_roles_User_Role").IsUnique();
+
+            entity.HasOne(d => d.Role).WithMany(p => p.UserRoles)
+                .HasForeignKey(d => d.RoleId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_user_roles_roles");
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserRoles)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_user_roles_users");
         });
 
         OnModelCreatingPartial(modelBuilder);

@@ -25,7 +25,7 @@ public partial class User
 
     public DateTime? CreatedDate { get; set; }
 
-    public string? Role { get; set; }
+    public bool? IsActive { get; set; }
 
     public bool? IsVerified { get; set; }
 
@@ -40,4 +40,6 @@ public partial class User
     public virtual ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
+
+    public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 }

@@ -21,6 +21,51 @@ namespace FastFoodHubAPI.Controllers
             _context = context;
         }
 
+        [Authorize(Roles = "Customer")]
+        [HttpGet("my-orders")]
+        public async Task<IActionResult> GetMyOrders()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized(new { message = "User ID not found in token." });
+            }
+
+            try
+            {
+                var orders = await _context.Orders
+                    .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                    .Where(o => o.UserId == userId)
+                    .OrderByDescending(o => o.OrderDate)
+                    .Select(o => new
+                    {
+                        o.OrderId,
+                        o.OrderNo,
+                        o.TotalAmount,
+                        o.Status,
+                        o.PaymentId,
+                        o.OrderDate,
+                        Items = o.OrderDetails.Select(od => new
+                        {
+                            od.OrderDetailId,
+                            od.ProductId,
+                            ProductName = od.Product.Name,
+                            ProductPrice = od.UnitPrice,
+                            od.Quantity,
+                            ItemTotal = od.UnitPrice * od.Quantity
+                        })
+                    })
+                    .ToListAsync();
+
+                return Ok(orders);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while retrieving your order history.", error = ex.Message });
+            }
+        }
+
         [HttpGet("history")]
         public async Task<IActionResult> GetOrderHistory()
         {
@@ -32,26 +77,28 @@ namespace FastFoodHubAPI.Controllers
 
             try
             {
-                // In this database schema, the Order class acts as the order items detail.
-                // We use Include(o => o.Product) to load product info.
                 var orders = await _context.Orders
-                    .Include(o => o.Product)
+                    .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
                     .Where(o => o.UserId == userId)
                     .OrderByDescending(o => o.OrderDate)
                     .Select(o => new
                     {
-                        o.OrderDetailsId,
+                        o.OrderId,
                         o.OrderNo,
-                        o.ProductId,
-                        ProductName = o.Product != null ? o.Product.Name : null,
-                        ProductPrice = o.Product != null ? o.Product.Price : null,
-                        o.Quantity,
+                        o.TotalAmount,
                         o.Status,
                         o.PaymentId,
                         o.OrderDate,
-                        ItemTotal = (o.Product != null && o.Product.Price.HasValue && o.Quantity.HasValue) 
-                            ? o.Product.Price.Value * o.Quantity.Value 
-                            : 0
+                        Items = o.OrderDetails.Select(od => new
+                        {
+                            od.OrderDetailId,
+                            od.ProductId,
+                            ProductName = od.Product.Name,
+                            ProductPrice = od.UnitPrice,
+                            od.Quantity,
+                            ItemTotal = od.UnitPrice * od.Quantity
+                        })
                     })
                     .ToListAsync();
 
@@ -76,8 +123,9 @@ namespace FastFoodHubAPI.Controllers
             {
                 // Find order matching ID and verify it belongs to the logged-in user
                 var order = await _context.Orders
-                    .Include(o => o.Product)
-                    .FirstOrDefaultAsync(o => o.OrderDetailsId == id && o.UserId == userId);
+                    .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                    .FirstOrDefaultAsync(o => o.OrderId == id && o.UserId == userId);
 
                 if (order == null)
                 {
@@ -86,18 +134,21 @@ namespace FastFoodHubAPI.Controllers
 
                 return Ok(new
                 {
-                    order.OrderDetailsId,
+                    order.OrderId,
                     order.OrderNo,
-                    order.ProductId,
-                    ProductName = order.Product != null ? order.Product.Name : null,
-                    ProductPrice = order.Product != null ? order.Product.Price : null,
-                    order.Quantity,
+                    order.TotalAmount,
                     order.Status,
                     order.PaymentId,
                     order.OrderDate,
-                    ItemTotal = (order.Product != null && order.Product.Price.HasValue && order.Quantity.HasValue) 
-                        ? order.Product.Price.Value * order.Quantity.Value 
-                        : 0
+                    Items = order.OrderDetails.Select(od => new
+                    {
+                        od.OrderDetailId,
+                        od.ProductId,
+                        ProductName = od.Product.Name,
+                        ProductPrice = od.UnitPrice,
+                        od.Quantity,
+                        ItemTotal = od.UnitPrice * od.Quantity
+                    })
                 });
             }
             catch (Exception ex)

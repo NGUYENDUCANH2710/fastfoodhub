@@ -36,7 +36,7 @@ namespace FastFoodHubAPI.Controllers.Admin
                         u.Address,
                         u.PostCode,
                         u.CreatedDate,
-                        u.Role,
+                        Role = u.UserRoles.Select(ur => ur.Role.RoleName).FirstOrDefault() ?? "Customer",
                         u.IsVerified
                     })
                     .ToListAsync();

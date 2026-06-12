@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FastFoodHubAPI.Models;
 using FastFoodHubAPI.DTOs;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 
 namespace FastFoodHubAPI.Controllers
 {
@@ -13,35 +16,57 @@ namespace FastFoodHubAPI.Controllers
     public class CustomerMenuController : ControllerBase
     {
         private readonly FastfooddbContext _context;
+        private readonly IMemoryCache _cache;
+        private readonly ILogger<CustomerMenuController> _logger;
 
-        public CustomerMenuController(FastfooddbContext context)
+        public CustomerMenuController(FastfooddbContext context, IMemoryCache cache, ILogger<CustomerMenuController> logger)
         {
             _context = context;
+            _cache = cache;
+            _logger = logger;
         }
 
         [HttpGet("categories")]
         public async Task<IActionResult> GetCategories()
         {
+            _logger.LogInformation("Attempting to retrieve active menu categories.");
             try
             {
-                // Optimized with AsNoTracking for read-only queries
-                var categories = await _context.Categories
-                    .AsNoTracking()
-                    .Where(c => c.IsActive == true)
-                    .Select(c => new
-                    {
-                        c.CategoryId,
-                        c.Name,
-                        c.ImageUrl,
-                        c.IsActive,
-                        c.CreatedDate
-                    })
-                    .ToListAsync();
+                const string cacheKey = "ActiveMenuCategories";
+                if (!_cache.TryGetValue(cacheKey, out List<object>? categories))
+                {
+                    _logger.LogInformation("Cache miss. Querying categories from the database.");
+                    var dbCategories = await _context.Categories
+                        .AsNoTracking()
+                        .Where(c => c.IsActive == true)
+                        .Select(c => new
+                        {
+                            c.CategoryId,
+                            c.Name,
+                            c.ImageUrl,
+                            c.IsActive,
+                            c.CreatedDate
+                        })
+                        .ToListAsync();
+                    
+                    categories = dbCategories.Cast<object>().ToList();
+
+                    var cacheEntryOptions = new MemoryCacheEntryOptions()
+                        .SetSlidingExpiration(TimeSpan.FromMinutes(10))
+                        .SetAbsoluteExpiration(TimeSpan.FromHours(1));
+
+                    _cache.Set(cacheKey, categories, cacheEntryOptions);
+                }
+                else
+                {
+                    _logger.LogInformation("Cache hit. Returning cached menu categories.");
+                }
 
                 return Ok(categories);
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error occurred while retrieving menu categories.");
                 return StatusCode(500, new { message = "An error occurred while retrieving categories.", error = ex.Message });
             }
         }
@@ -55,6 +80,9 @@ namespace FastFoodHubAPI.Controllers
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
+
+            _logger.LogInformation("Attempting to retrieve active products. Keyword={Keyword}, CategoryId={CategoryId}, Page={Page}, PageSize={PageSize}", 
+                searchKeyword, categoryId, page, pageSize);
 
             try
             {
@@ -97,6 +125,8 @@ namespace FastFoodHubAPI.Controllers
                     })
                     .ToListAsync();
 
+                _logger.LogInformation("Successfully retrieved {Count} products.", products.Count);
+
                 return Ok(new
                 {
                     items = products,
@@ -107,6 +137,7 @@ namespace FastFoodHubAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error occurred while retrieving products.");
                 return StatusCode(500, new { message = "An error occurred while retrieving products.", error = ex.Message });
             }
         }

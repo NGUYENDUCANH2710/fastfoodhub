@@ -717,7 +717,7 @@ async function processCheckout(event) {
             bootstrap.Modal.getInstance(document.getElementById('checkoutModal')).hide();
             
             // Populate invoice details and show Invoice View
-            loadInvoice(data.orders, data.paymentId, paymentMode, { name, mobile, address, date: new Date() });
+            loadInvoice([data.order], data.paymentId, paymentMode, { name, mobile, address, date: new Date() });
             
             // Refresh states
             loadCartBadge();
@@ -808,20 +808,29 @@ async function viewInvoiceFromHistory(id) {
             document.getElementById('invOrderDate').textContent = date;
             document.getElementById('invOrderNo').textContent = order.orderNo;
             
-            // Single item listing
+            // Multiple item listing
             const tbody = document.getElementById('invItemsBody');
-            tbody.innerHTML = `
-                <tr>
-                    <td><b>${order.productName}</b></td>
-                    <td class="text-center">${order.productPrice.toLocaleString('vi-VN')} đ</td>
-                    <td class="text-center">${order.quantity}</td>
-                    <td class="text-end fw-bold">${order.itemTotal.toLocaleString('vi-VN')} đ</td>
-                </tr>
-            `;
+            tbody.innerHTML = '';
+            let subtotal = 0;
+            if (order.items && order.items.length > 0) {
+                order.items.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><b>${item.productName}</b></td>
+                            <td class="text-center">${item.productPrice.toLocaleString('vi-VN')} đ</td>
+                            <td class="text-center">${item.quantity}</td>
+                            <td class="text-end fw-bold">${item.itemTotal.toLocaleString('vi-VN')} đ</td>
+                        </tr>
+                    `;
+                    subtotal += item.itemTotal;
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">Không có sản phẩm nào.</td></tr>';
+            }
             
-            document.getElementById('invSubtotal').textContent = `${order.itemTotal.toLocaleString('vi-VN')} đ`;
+            document.getElementById('invSubtotal').textContent = `${subtotal.toLocaleString('vi-VN')} đ`;
             document.getElementById('invDiscountRow').classList.add('d-none');
-            document.getElementById('invGrandTotal').textContent = `${order.itemTotal.toLocaleString('vi-VN')} đ`;
+            document.getElementById('invGrandTotal').textContent = `${(order.totalAmount || subtotal).toLocaleString('vi-VN')} đ`;
             
             showView('invoice');
         }
@@ -891,7 +900,7 @@ async function updateProfile(event) {
 
 async function loadOrderHistory() {
     try {
-        const response = await fetch(`${API_BASE_URL}/orders/history`, {
+        const response = await fetch(`${API_BASE_URL}/orders/my-orders`, {
             method: 'GET',
             headers: getHeaders()
         });
@@ -907,22 +916,26 @@ async function loadOrderHistory() {
             }
 
             orders.forEach(o => {
-                const date = new Date(o.orderDate).toLocaleDateString('vi-VN');
-                const price = o.productPrice ? o.productPrice.toLocaleString('vi-VN') + ' đ' : '---';
+                const date = new Date(o.orderDate).toLocaleString('vi-VN');
+                const priceFormatted = o.totalAmount.toLocaleString('vi-VN') + ' đ';
                 
+                // Format the nested items list as "Cheese Burger (x2), Pizza (x1)"
+                const itemsList = o.items && o.items.length > 0 
+                    ? o.items.map(item => `${item.productName} (x${item.quantity})`).join(', ')
+                    : '---';
+
                 tbody.innerHTML += `
                     <tr>
                         <td><b class="text-warning">#${o.orderNo}</b></td>
-                        <td>${o.productName}</td>
-                        <td>${o.quantity} món <br><span class="text-muted small">${price} / món</span></td>
                         <td>${date}</td>
+                        <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${itemsList}">${itemsList}</td>
+                        <td><b class="text-white">${priceFormatted}</b></td>
                         <td>
                             <span class="badge ${o.status === 'Completed' ? 'bg-success' : o.status === 'Cancelled' ? 'bg-danger' : o.status === 'Processing' ? 'bg-info' : 'bg-warning'}">${o.status}</span>
                         </td>
                         <td class="text-end">
                             <div class="d-flex gap-1 justify-content-end">
-                                <button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="viewInvoiceFromHistory(${o.orderDetailsId})"><i class="fa-solid fa-receipt me-1"></i> Hóa đơn</button>
-                                <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="openProductDetail(${o.productId})"><i class="fa-solid fa-star me-1"></i> Đánh giá</button>
+                                <button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="viewInvoiceFromHistory(${o.orderId})"><i class="fa-solid fa-receipt me-1"></i> Hóa đơn</button>
                             </div>
                         </td>
                     </tr>

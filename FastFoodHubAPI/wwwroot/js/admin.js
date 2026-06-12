@@ -73,7 +73,7 @@ async function loadAdminDashboardStats() {
             document.getElementById('adminTotalOrders').textContent = orders.length;
             
             const completed = orders.filter(o => o.status === 'Completed');
-            const totalRev = completed.reduce((sum, o) => sum + ((o.quantity || 0) * (o.productPrice || 0)), 0);
+            const totalRev = completed.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
             document.getElementById('adminTotalRevenue').textContent = `${totalRev.toLocaleString('vi-VN')} đ`;
         }
     } catch (error) {
@@ -236,21 +236,41 @@ function renderReportTable(orders) {
     
     orders.forEach(o => {
         const date = new Date(o.orderDate).toLocaleDateString('vi-VN');
-        const price = o.productPrice || 0;
-        const total = price * o.quantity;
-        totalSellingAmount += total;
+        const customerName = o.customer ? o.customer.name : '---';
         
-        tbody.innerHTML += `
-            <tr>
-                <td><b class="text-warning">#${o.orderNo}</b></td>
-                <td><b>${o.customer ? o.customer.name : '---'}</b></td>
-                <td>${o.productName}</td>
-                <td>${price.toLocaleString('vi-VN')} đ</td>
-                <td class="text-center">${o.quantity}</td>
-                <td class="fw-bold text-success">${total.toLocaleString('vi-VN')} đ</td>
-                <td>${date}</td>
-            </tr>
-        `;
+        if (o.items && o.items.length > 0) {
+            o.items.forEach(item => {
+                const price = item.productPrice || 0;
+                const qty = item.quantity || 0;
+                const total = price * qty;
+                totalSellingAmount += total;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b class="text-warning">#${o.orderNo}</b></td>
+                        <td><b>${customerName}</b></td>
+                        <td>${item.productName || 'Không rõ'}</td>
+                        <td>${price.toLocaleString('vi-VN')} đ</td>
+                        <td class="text-center">${qty}</td>
+                        <td class="fw-bold text-success">${total.toLocaleString('vi-VN')} đ</td>
+                        <td>${date}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            totalSellingAmount += o.totalAmount || 0;
+            tbody.innerHTML += `
+                <tr>
+                    <td><b class="text-warning">#${o.orderNo}</b></td>
+                    <td><b>${customerName}</b></td>
+                    <td>---</td>
+                    <td>---</td>
+                    <td class="text-center">---</td>
+                    <td class="fw-bold text-success">${(o.totalAmount || 0).toLocaleString('vi-VN')} đ</td>
+                    <td>${date}</td>
+                </tr>
+            `;
+        }
     });
     
     document.getElementById('reportPeriodTotal').textContent = `${totalSellingAmount.toLocaleString('vi-VN')} đ`;
@@ -613,8 +633,16 @@ async function loadAdminOrders() {
 
             orders.forEach(o => {
                 const date = new Date(o.orderDate).toLocaleString('vi-VN');
-                const price = o.productPrice ? o.productPrice.toLocaleString('vi-VN') + ' đ' : '---';
+                const priceFormatted = o.totalAmount ? o.totalAmount.toLocaleString('vi-VN') + ' đ' : '---';
                 
+                const itemsList = o.items && o.items.length > 0 
+                    ? o.items.map(item => `${item.productName} (x${item.quantity})`).join(', ')
+                    : '---';
+                
+                const totalQty = o.items && o.items.length > 0
+                    ? o.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+                    : 0;
+
                 const statuses = ['Pending', 'Processing', 'Completed', 'Cancelled'];
                 let optionsHtml = '';
                 statuses.forEach(status => {
@@ -628,13 +656,13 @@ async function loadAdminOrders() {
                             <b>${o.customer ? o.customer.name : 'Khách vãng lai'}</b><br>
                             <small class="text-muted">${o.customer ? o.customer.mobile : ''}</small>
                         </td>
-                        <td>${o.productName || 'Không rõ'}</td>
-                        <td>${o.quantity} món <br><span class="text-muted small">${price} / món</span></td>
+                        <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${itemsList}">${itemsList}</td>
+                        <td>${totalQty} món <br><span class="text-warning fw-bold">${priceFormatted}</span></td>
                         <td>
                             <span class="badge ${o.status === 'Completed' ? 'bg-success' : o.status === 'Cancelled' ? 'bg-danger' : o.status === 'Processing' ? 'bg-info' : 'bg-warning'}">${o.status}</span>
                         </td>
                         <td>
-                            <select class="form-select form-select-sm bg-dark border-secondary text-light" onchange="updateOrderStatus(${o.orderDetailsId}, this)">
+                            <select class="form-select form-select-sm bg-dark border-secondary text-light" onchange="updateOrderStatus(${o.orderId}, this)">
                                 ${optionsHtml}
                             </select>
                         </td>
@@ -647,10 +675,10 @@ async function loadAdminOrders() {
     }
 }
 
-async function updateOrderStatus(orderDetailsId, selectElement) {
+async function updateOrderStatus(orderId, selectElement) {
     const status = selectElement.value;
     try {
-        const response = await fetch(`${API_BASE_URL}/admin/orders/${orderDetailsId}/status`, {
+        const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/status`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify({ status })
@@ -950,14 +978,22 @@ function exportData(format, section) {
         }));
         filename = "products";
     } else if (section === 'orders') {
-        list = allAdminOrders.map(o => ({
-            "OrderNo": o.orderNo,
-            "Customer": o.customer ? o.customer.name : '---',
-            "Product": o.productName,
-            "Quantity": o.quantity,
-            "Status": o.status,
-            "Date": new Date(o.orderDate).toLocaleDateString('vi-VN')
-        }));
+        list = allAdminOrders.map(o => {
+            const itemsList = o.items && o.items.length > 0 
+                ? o.items.map(item => `${item.productName} (x${item.quantity})`).join(', ')
+                : '---';
+            const totalQty = o.items && o.items.length > 0
+                ? o.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+                : 0;
+            return {
+                "OrderNo": o.orderNo,
+                "Customer": o.customer ? o.customer.name : '---',
+                "Product": itemsList,
+                "Quantity": totalQty,
+                "Status": o.status,
+                "Date": new Date(o.orderDate).toLocaleDateString('vi-VN')
+            };
+        });
         filename = "orders";
     } else if (section === 'users') {
         list = allAdminUsers.map(u => ({
@@ -988,15 +1024,34 @@ function exportData(format, section) {
         }));
         filename = "coupons";
     } else if (section === 'report') {
-        list = allReportOrders.map(o => ({
-            "OrderNo": o.orderNo,
-            "Customer": o.customer ? o.customer.name : '---',
-            "Product": o.productName,
-            "Price": o.productPrice,
-            "Quantity": o.quantity,
-            "Total": o.quantity * o.productPrice,
-            "Date": new Date(o.orderDate).toLocaleDateString('vi-VN')
-        }));
+        list = [];
+        allReportOrders.forEach(o => {
+            const date = new Date(o.orderDate).toLocaleDateString('vi-VN');
+            const customerName = o.customer ? o.customer.name : '---';
+            if (o.items && o.items.length > 0) {
+                o.items.forEach(item => {
+                    list.push({
+                        "OrderNo": o.orderNo,
+                        "Customer": customerName,
+                        "Product": item.productName || 'Không rõ',
+                        "Price": item.productPrice || 0,
+                        "Quantity": item.quantity || 0,
+                        "Total": (item.productPrice || 0) * (item.quantity || 0),
+                        "Date": date
+                    });
+                });
+            } else {
+                list.push({
+                    "OrderNo": o.orderNo,
+                    "Customer": customerName,
+                    "Product": '---',
+                    "Price": 0,
+                    "Quantity": 0,
+                    "Total": o.totalAmount || 0,
+                    "Date": date
+                });
+            }
+        });
         filename = "selling_report";
     }
 

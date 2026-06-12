@@ -38,6 +38,16 @@ namespace FastFoodHubAPI.Controllers
                     return NotFound(new { message = "User profile not found." });
                 }
 
+                var rolesList = await _context.UserRoles
+                    .Where(ur => ur.UserId == user.UserId)
+                    .Select(ur => ur.Role.RoleName)
+                    .ToListAsync();
+                string userRoleName = string.Join(", ", rolesList);
+                if (string.IsNullOrEmpty(userRoleName))
+                {
+                    userRoleName = "Customer";
+                }
+
                 var userDto = new UserDto
                 {
                     UserId = user.UserId,
@@ -48,7 +58,7 @@ namespace FastFoodHubAPI.Controllers
                     Address = user.Address,
                     PostCode = user.PostCode,
                     CreatedDate = user.CreatedDate,
-                    Role = user.Role
+                    Role = userRoleName
                 };
 
                 return Ok(userDto);
@@ -95,6 +105,16 @@ namespace FastFoodHubAPI.Controllers
 
                 await _context.SaveChangesAsync();
 
+                var rolesList = await _context.UserRoles
+                    .Where(ur => ur.UserId == user.UserId)
+                    .Select(ur => ur.Role.RoleName)
+                    .ToListAsync();
+                string userRoleName = string.Join(", ", rolesList);
+                if (string.IsNullOrEmpty(userRoleName))
+                {
+                    userRoleName = "Customer";
+                }
+
                 var userDto = new UserDto
                 {
                     UserId = user.UserId,
@@ -105,7 +125,7 @@ namespace FastFoodHubAPI.Controllers
                     Address = user.Address,
                     PostCode = user.PostCode,
                     CreatedDate = user.CreatedDate,
-                    Role = user.Role
+                    Role = userRoleName
                 };
 
                 return Ok(new { message = "Profile updated successfully.", profile = userDto });

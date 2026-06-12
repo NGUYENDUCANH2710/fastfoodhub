@@ -45,7 +45,7 @@ namespace FastFoodHubAPI.Controllers
                 }
 
                 // Check if user has purchased this product
-                var hasPurchased = await _context.Orders.AnyAsync(o => o.UserId == userId && o.ProductId == request.ProductId);
+                var hasPurchased = await _context.OrderDetails.AnyAsync(od => od.Order.UserId == userId && od.ProductId == request.ProductId);
                 if (!hasPurchased)
                 {
                     return BadRequest(new { message = "Bạn chỉ có thể đánh giá sản phẩm đã từng mua." });

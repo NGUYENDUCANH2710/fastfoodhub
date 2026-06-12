@@ -25,9 +25,8 @@ namespace FastFoodHubAPI.Controllers.Admin
         {
             try
             {
-                // Fetch completed orders with product information to ensure price calculation
+                // Fetch completed orders with TotalAmount directly from database
                 var completedOrders = await _context.Orders
-                    .Include(o => o.Product)
                     .Where(o => o.Status == "Completed" && o.OrderDate.HasValue)
                     .ToListAsync();
 
@@ -37,7 +36,7 @@ namespace FastFoodHubAPI.Controllers.Admin
                     .Select(g => new
                     {
                         date = g.Key,
-                        totalRevenue = g.Sum(o => (o.Quantity ?? 0) * (o.Product?.Price ?? 0))
+                        totalRevenue = g.Sum(o => o.TotalAmount)
                     })
                     .OrderBy(r => r.date)
                     .ToList();

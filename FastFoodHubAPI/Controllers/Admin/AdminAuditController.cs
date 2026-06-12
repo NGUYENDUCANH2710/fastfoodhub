@@ -42,7 +42,7 @@ namespace FastFoodHubAPI.Controllers.Admin
                             l.User.Name,
                             l.User.Username,
                             l.User.Email,
-                            l.User.Role
+                            Role = l.User.UserRoles.Select(ur => ur.Role.RoleName).FirstOrDefault() ?? "Customer"
                         }
                     })
                     .ToListAsync();

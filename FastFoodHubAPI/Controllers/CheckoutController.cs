@@ -74,40 +74,60 @@ namespace FastFoodHubAPI.Controllers
                 // 3. Save Payment
                 var payment = new Payment
                 {
-                    Name = request.Name,
-                    CardNo = request.CardNo,
-                    ExpiryDate = request.ExpiryDate,
-                    CvvNo = request.CvvNo,
-                    Address = request.Address,
-                    PaymentMode = request.PaymentMode
+                    PaymentMode = request.PaymentMode,
+                    TransactionId = request.TransactionId ?? ("TXN-" + Guid.NewGuid().ToString().Replace("-", "").Substring(0, 12).ToUpper()),
+                    PaymentStatus = request.PaymentMode.ToUpper() == "COD" ? "Pending" : "Success",
+                    PaymentDate = DateTime.Now
                 };
                 _context.Payments.Add(payment);
                 await _context.SaveChangesAsync(); // sets payment.PaymentId
 
-                // 4. Create Order records and deduct stock
-                var ordersCreated = new List<Order>();
+                // Calculate total and items
+                decimal totalPriceBeforeDiscount = cartItems.Sum(c => (c.Product?.Price ?? 0) * (c.Quantity ?? 0));
+                decimal discountPercent = 0;
+                
+                var firstCartItemWithCoupon = cartItems.FirstOrDefault(c => c.CouponId != null);
+                if (firstCartItemWithCoupon != null)
+                {
+                    var coupon = await _context.Coupons.FindAsync(firstCartItemWithCoupon.CouponId);
+                    if (coupon != null && coupon.IsActive && coupon.ExpiryDate >= DateTime.Now)
+                    {
+                        discountPercent = coupon.DiscountPercent ?? 0;
+                    }
+                }
+                
+                decimal discountAmount = totalPriceBeforeDiscount * (discountPercent / 100);
+                decimal grandTotal = totalPriceBeforeDiscount - discountAmount;
+
+                // 4. Create Order record (Master)
+                string orderNo = "ORD-" + Guid.NewGuid().ToString().Replace("-", "").Substring(0, 16).ToUpper();
+                var order = new Order
+                {
+                    OrderNo = orderNo,
+                    UserId = userId,
+                    OrderDate = DateTime.Now,
+                    TotalAmount = grandTotal,
+                    Status = "Pending",
+                    PaymentId = payment.PaymentId,
+                    CouponId = firstCartItemWithCoupon?.CouponId
+                };
+                _context.Orders.Add(order);
+                await _context.SaveChangesAsync(); // sets order.OrderId
+
+                // Create OrderDetail records (Detail) and deduct stock
                 foreach (var item in cartItems)
                 {
                     // Deduct stock quantity in Product
                     item.Product!.Quantity -= item.Quantity;
 
-                    // Generate a unique OrderNo for each row to satisfy the unique index on OrderNo in the database
-                    string orderNo = "ORD-" + Guid.NewGuid().ToString().Replace("-", "").Substring(0, 16).ToUpper();
-
-                    var order = new Order
+                    var orderDetail = new OrderDetail
                     {
-                        OrderNo = orderNo,
-                        ProductId = item.ProductId,
-                        Quantity = item.Quantity,
-                        UserId = userId,
-                        Status = "Pending",
-                        PaymentId = payment.PaymentId,
-                        OrderDate = DateTime.Now,
-                        CouponId = item.CouponId
+                        OrderId = order.OrderId,
+                        ProductId = item.ProductId ?? 0,
+                        Quantity = item.Quantity ?? 0,
+                        UnitPrice = item.Product.Price ?? 0
                     };
-
-                    _context.Orders.Add(order);
-                    ordersCreated.Add(order);
+                    _context.OrderDetails.Add(orderDetail);
                 }
 
                 // 5. Clear cart of this user
@@ -117,33 +137,13 @@ namespace FastFoodHubAPI.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                // Log Checkout Action for each order details record
-                foreach (var order in ordersCreated)
-                {
-                    _auditLogService.LogAction(userId, "Checkout", "orders", order.OrderDetailsId);
-                }
+                // Log Checkout Action for order record
+                _auditLogService.LogAction(userId, "Checkout", "orders", order.OrderId);
 
                 // Send Confirmation Email to user
                 var user = await _context.Users.FindAsync(userId);
                 if (user != null && !string.IsNullOrEmpty(user.Email))
                 {
-                    // Calculate total and items
-                    decimal totalPriceBeforeDiscount = cartItems.Sum(c => (c.Product?.Price ?? 0) * (c.Quantity ?? 0));
-                    decimal discountPercent = 0;
-                    
-                    var firstCartItemWithCoupon = cartItems.FirstOrDefault(c => c.CouponId != null);
-                    if (firstCartItemWithCoupon != null)
-                    {
-                        var coupon = await _context.Coupons.FindAsync(firstCartItemWithCoupon.CouponId);
-                        if (coupon != null && coupon.IsActive && coupon.ExpiryDate >= DateTime.Now)
-                        {
-                            discountPercent = coupon.DiscountPercent ?? 0;
-                        }
-                    }
-                    
-                    decimal discountAmount = totalPriceBeforeDiscount * (discountPercent / 100);
-                    decimal grandTotal = totalPriceBeforeDiscount - discountAmount;
-
                     // Build item rows
                     string itemRowsHtml = "";
                     foreach (var item in cartItems)
@@ -161,9 +161,7 @@ namespace FastFoodHubAPI.Controllers
                             </tr>";
                     }
 
-                    // Build order codes list
-                    var orderCodesList = ordersCreated.Select(o => $"<li><b>{o.OrderNo}</b></li>");
-                    string orderCodesHtml = $"<ul>{string.Join("", orderCodesList)}</ul>";
+                    string orderCodesHtml = $"<ul><li><b>{order.OrderNo}</b></li></ul>";
 
                     string emailBody = $@"
                         <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #eee; padding: 20px; border-radius: 8px;'>
@@ -210,15 +208,14 @@ namespace FastFoodHubAPI.Controllers
                 {
                     message = "Checkout completed successfully.",
                     paymentId = payment.PaymentId,
-                    orders = ordersCreated.Select(o => new
+                    order = new
                     {
-                        o.OrderNo,
-                        o.ProductId,
-                        o.Quantity,
-                        o.Status,
-                        o.OrderDate,
-                        o.CouponId
-                    })
+                        order.OrderNo,
+                        order.TotalAmount,
+                        order.Status,
+                        order.OrderDate,
+                        order.CouponId
+                    }
                 });
             }
             catch (Exception ex)

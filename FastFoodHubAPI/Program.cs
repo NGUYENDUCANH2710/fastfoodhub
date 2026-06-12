@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Add services to the container
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<IAuditLogService, AuditLogService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddTransient<IEmailService, EmailService>();
@@ -182,14 +183,139 @@ using (var scope = app.Services.CreateScope())
                     Console.WriteLine("[DB Patch] Added CouponId column to carts table.");
                 }
 
-                // 6. Check & Add CouponId to orders table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'CouponId'";
-                var hasOrderCouponId = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
-                if (!hasOrderCouponId)
+                // 6. Check & Drop old flat orders table if it has ProductId column
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'ProductId'";
+                var isOldOrdersTable = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (isOldOrdersTable)
                 {
-                    cmd.CommandText = "ALTER TABLE orders ADD COLUMN CouponId INT NULL, ADD CONSTRAINT fk_orders_coupons FOREIGN KEY (CouponId) REFERENCES coupons(CouponId) ON DELETE SET NULL;";
+                    cmd.CommandText = "DROP TABLE IF EXISTS orders;";
                     await cmd.ExecuteNonQueryAsync();
-                    Console.WriteLine("[DB Patch] Added CouponId column to orders table.");
+                    Console.WriteLine("[DB Patch] Dropped old flat orders table to prepare for master-detail structure.");
+                }
+
+                // 7. Check & Create new orders table (Master)
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'orders'";
+                var hasNewOrdersTable = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (!hasNewOrdersTable)
+                {
+                    cmd.CommandText = @"
+                        CREATE TABLE orders (
+                            OrderId INT AUTO_INCREMENT PRIMARY KEY,
+                            OrderNo VARCHAR(100) NOT NULL,
+                            UserId INT NULL,
+                            OrderDate DATETIME NULL,
+                            TotalAmount DECIMAL(10,2) NOT NULL,
+                            Status VARCHAR(50) NULL,
+                            PaymentId INT NULL,
+                            CouponId INT NULL,
+                            UNIQUE KEY UQ_orders_OrderNo (OrderNo),
+                            CONSTRAINT fk_orders_users FOREIGN KEY (UserId) REFERENCES users(UserId) ON DELETE SET NULL,
+                            CONSTRAINT fk_orders_payment FOREIGN KEY (PaymentId) REFERENCES payment(PaymentId) ON DELETE SET NULL,
+                            CONSTRAINT fk_orders_coupons FOREIGN KEY (CouponId) REFERENCES coupons(CouponId) ON DELETE SET NULL
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Created new normalized orders table.");
+                }
+
+                // 8. Check & Create order_details table (Detail)
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'order_details'";
+                var hasOrderDetailsTable = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (!hasOrderDetailsTable)
+                {
+                    cmd.CommandText = @"
+                        CREATE TABLE order_details (
+                            OrderDetailId INT AUTO_INCREMENT PRIMARY KEY,
+                            OrderId INT NOT NULL,
+                            ProductId INT NOT NULL,
+                            Quantity INT NOT NULL,
+                            UnitPrice DECIMAL(10,2) NOT NULL,
+                            CONSTRAINT fk_order_details_orders FOREIGN KEY (OrderId) REFERENCES orders(OrderId) ON DELETE CASCADE,
+                            CONSTRAINT fk_order_details_products FOREIGN KEY (ProductId) REFERENCES products(ProductId) ON DELETE RESTRICT
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Created order_details table.");
+                }
+
+                // 9. Drop CardNo and other PCI-DSS violation fields from payment table, and add transaction columns
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'payment' AND COLUMN_NAME = 'CardNo'";
+                var hasCardNo = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (hasCardNo)
+                {
+                    cmd.CommandText = @"
+                        ALTER TABLE payment 
+                        DROP COLUMN CardNo, 
+                        DROP COLUMN ExpiryDate, 
+                        DROP COLUMN CvvNo, 
+                        DROP COLUMN Name, 
+                        DROP COLUMN Address,
+                        ADD COLUMN TransactionId VARCHAR(100) NULL,
+                        ADD COLUMN PaymentStatus VARCHAR(50) NULL,
+                        ADD COLUMN PaymentDate DATETIME NULL;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Restructured payment table to be PCI-DSS compliant.");
+                }
+
+                // 10. Drop Role column from users if it still exists, and add IsActive if missing
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'Role'";
+                var hasRoleColumn = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (hasRoleColumn)
+                {
+                    cmd.CommandText = "ALTER TABLE users DROP COLUMN Role;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Dropped legacy Role column from users table.");
+                }
+
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'IsActive'";
+                var hasIsActive = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (!hasIsActive)
+                {
+                    cmd.CommandText = "ALTER TABLE users ADD COLUMN IsActive TINYINT(1) NULL DEFAULT 1;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Added IsActive column to users table.");
+                }
+
+                // 11. Check & Create roles table
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'roles'";
+                var hasRoles = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (!hasRoles)
+                {
+                    cmd.CommandText = @"
+                        CREATE TABLE roles (
+                            RoleId INT AUTO_INCREMENT PRIMARY KEY,
+                            RoleName VARCHAR(50) NOT NULL,
+                            UNIQUE KEY UQ_roles_Name (RoleName)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Created roles table.");
+                }
+
+                // 12. Check & Create user_roles table
+                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'user_roles'";
+                var hasUserRoles = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
+                if (!hasUserRoles)
+                {
+                    cmd.CommandText = @"
+                        CREATE TABLE user_roles (
+                            UserRoleId INT AUTO_INCREMENT PRIMARY KEY,
+                            UserId INT NOT NULL,
+                            RoleId INT NOT NULL,
+                            UNIQUE KEY UQ_user_roles_User_Role (UserId, RoleId),
+                            CONSTRAINT fk_user_roles_users FOREIGN KEY (UserId) REFERENCES users(UserId) ON DELETE CASCADE,
+                            CONSTRAINT fk_user_roles_roles FOREIGN KEY (RoleId) REFERENCES roles(RoleId) ON DELETE CASCADE
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Created user_roles table.");
+                }
+
+                // 13. Seed default roles into roles table
+                cmd.CommandText = "SELECT COUNT(*) FROM roles WHERE RoleName IN ('Admin', 'Customer')";
+                var rolesSeededCount = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+                if (rolesSeededCount < 2)
+                {
+                    cmd.CommandText = @"
+                        INSERT IGNORE INTO roles (RoleName) VALUES ('Admin'), ('Customer');";
+                    await cmd.ExecuteNonQueryAsync();
+                    Console.WriteLine("[DB Patch] Seeded default roles 'Admin' and 'Customer'.");
                 }
             }
         }
@@ -203,7 +329,7 @@ using (var scope = app.Services.CreateScope())
         {
             var emailExists = await context.Users.AnyAsync(u => u.Email == "admin@fastfoodhub.com");
             var mobileExists = await context.Users.AnyAsync(u => u.Mobile == "0900000000");
-
+ 
             var newAdmin = new User
             {
                 Name = "Administrator",
@@ -214,31 +340,53 @@ using (var scope = app.Services.CreateScope())
                 Address = "System Admin",
                 PostCode = "000000",
                 CreatedDate = DateTime.Now,
-                Role = "Admin",
-                IsVerified = true
+                IsVerified = true,
+                IsActive = true
             };
             context.Users.Add(newAdmin);
             await context.SaveChangesAsync();
             Console.WriteLine("[Seeding] Admin user 'admin' with password '123456' seeded successfully.");
+ 
+            // Map admin role to admin user in user_roles
+            var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.RoleName == "Admin");
+            if (adminRole != null)
+            {
+                context.UserRoles.Add(new UserRole { UserId = newAdmin.UserId, RoleId = adminRole.RoleId });
+                await context.SaveChangesAsync();
+                Console.WriteLine("[Seeding] Admin role mapped to new Admin user in user_roles.");
+            }
         }
         else
         {
-            // Ensure the admin user's role is Admin and password is set to BCrypt of '123456' if it was changed
+            // Ensure the admin user's properties are correct
             bool updated = false;
-            if (adminUser.Role != "Admin")
-            {
-                adminUser.Role = "Admin";
-                updated = true;
-            }
             if (adminUser.IsVerified != true)
             {
                 adminUser.IsVerified = true;
                 updated = true;
             }
+            if (adminUser.IsActive != true)
+            {
+                adminUser.IsActive = true;
+                updated = true;
+            }
             if (updated)
             {
                 await context.SaveChangesAsync();
-                Console.WriteLine("[Seeding] Admin user properties updated (Role: Admin, IsVerified: True).");
+                Console.WriteLine("[Seeding] Admin user properties updated (IsVerified: True, IsActive: True).");
+            }
+ 
+            // Map admin role to admin user in user_roles if not already mapped
+            var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.RoleName == "Admin");
+            if (adminRole != null)
+            {
+                var userRoleExists = await context.UserRoles.AnyAsync(ur => ur.UserId == adminUser.UserId && ur.RoleId == adminRole.RoleId);
+                if (!userRoleExists)
+                {
+                    context.UserRoles.Add(new UserRole { UserId = adminUser.UserId, RoleId = adminRole.RoleId });
+                    await context.SaveChangesAsync();
+                    Console.WriteLine("[Seeding] Admin role mapped to existing Admin user in user_roles.");
+                }
             }
         }
     }

@@ -31,15 +31,13 @@ namespace FastFoodHubAPI.Controllers.Admin
             {
                 var orders = await _context.Orders
                     .Include(o => o.User)
-                    .Include(o => o.Product)
+                    .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
                     .Select(o => new
                     {
-                        o.OrderDetailsId,
+                        o.OrderId,
                         o.OrderNo,
-                        o.ProductId,
-                        ProductName = o.Product != null ? o.Product.Name : null,
-                        ProductPrice = o.Product != null ? o.Product.Price : null,
-                        o.Quantity,
+                        o.TotalAmount,
                         o.UserId,
                         Customer = o.User == null ? null : new
                         {
@@ -52,7 +50,16 @@ namespace FastFoodHubAPI.Controllers.Admin
                         },
                         o.Status,
                         o.PaymentId,
-                        o.OrderDate
+                        o.OrderDate,
+                        Items = o.OrderDetails.Select(od => new
+                        {
+                            od.OrderDetailId,
+                            od.ProductId,
+                            ProductName = od.Product.Name,
+                            ProductPrice = od.UnitPrice,
+                            od.Quantity,
+                            ItemTotal = od.UnitPrice * od.Quantity
+                        })
                     })
                     .ToListAsync();
 
@@ -76,7 +83,7 @@ namespace FastFoodHubAPI.Controllers.Admin
             {
                 var order = await _context.Orders
                     .Include(o => o.User)
-                    .FirstOrDefaultAsync(o => o.OrderDetailsId == id);
+                    .FirstOrDefaultAsync(o => o.OrderId == id);
 
                 if (order == null)
                 {
@@ -111,7 +118,7 @@ namespace FastFoodHubAPI.Controllers.Admin
                     });
                 }
 
-                return Ok(new { message = "Order status updated successfully.", orderDetailsId = order.OrderDetailsId, status = order.Status });
+                return Ok(new { message = "Order status updated successfully.", orderId = order.OrderId, status = order.Status });
             }
             catch (Exception ex)
             {

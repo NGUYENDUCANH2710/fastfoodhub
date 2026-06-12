@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -69,7 +71,7 @@ namespace FastFoodHubAPI.Controllers
                     Address = request.Address,
                     PostCode = request.PostCode,
                     CreatedDate = DateTime.Now,
-                    Role = request.Username.ToLower() == "admin" ? "Admin" : "Customer",
+                    IsActive = true,
                     VerificationCode = otpCode,
                     CodeExpiredAt = DateTime.Now.AddMinutes(5),
                     IsVerified = false
@@ -77,6 +79,22 @@ namespace FastFoodHubAPI.Controllers
 
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
+
+                // Map default role in user_roles
+                try
+                {
+                    string roleName = request.Username.ToLower() == "admin" ? "Admin" : "Customer";
+                    var targetRole = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == roleName);
+                    if (targetRole != null)
+                    {
+                        _context.UserRoles.Add(new UserRole { UserId = user.UserId, RoleId = targetRole.RoleId });
+                        await _context.SaveChangesAsync();
+                    }
+                }
+                catch (Exception roleEx)
+                {
+                    Console.WriteLine($"[Register Warning] Failed to assign user role: {roleEx.Message}");
+                }
 
                 // Send OTP Email asynchronously (fire-and-forget)
                 string emailBody = $@"
@@ -211,7 +229,7 @@ namespace FastFoodHubAPI.Controllers
                 }
 
                 // Generate JWT Token
-                string token = GenerateJwtToken(user);
+                string token = await GenerateJwtTokenAsync(user);
 
                 return Ok(new { message = "Login successful.", token = token });
             }
@@ -221,21 +239,35 @@ namespace FastFoodHubAPI.Controllers
             }
         }
 
-        private string GenerateJwtToken(User user)
+        private async Task<string> GenerateJwtTokenAsync(User user)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
             var keyStr = jwtSettings["Key"] ?? throw new InvalidOperationException("JWT Key is not configured.");
             var key = Encoding.UTF8.GetBytes(keyStr);
 
-            // Role rule: if Username is 'admin' then Role is 'Admin', otherwise 'Customer'
-            string role = user.Username?.ToLower() == "admin" ? "Admin" : "Customer";
+            // Retrieve roles from user_roles
+            var roles = await _context.UserRoles
+                .Where(ur => ur.UserId == user.UserId)
+                .Select(ur => ur.Role.RoleName)
+                .ToListAsync();
 
-            var claims = new[]
+            // Fallback to default role based on username if no roles are mapped
+            if (!roles.Any())
+            {
+                string legacyRole = user.Username?.ToLower() == "admin" ? "Admin" : "Customer";
+                roles.Add(legacyRole);
+            }
+
+            var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                new Claim(ClaimTypes.Name, user.Username ?? string.Empty),
-                new Claim(ClaimTypes.Role, role)
+                new Claim(ClaimTypes.Name, user.Username ?? string.Empty)
             };
+
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
