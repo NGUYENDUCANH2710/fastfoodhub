@@ -15,10 +15,14 @@ Dưới đây là hướng dẫn nhanh để cài đặt, cấu hình cơ sở d
   - Vai trò: Xem dashboard thống kê, cập nhật trạng thái đơn hàng, xem báo cáo doanh thu, xuất dữ liệu báo cáo.
 
 * TÀI KHOẢN CUSTOMER (Khách hàng mẫu):
-  - Tên đăng nhập (Username): customer
+  - Tên đăng nhập (Username): long99  hoặc  longka
   - Mật khẩu (Password): 123456
   - Vai trò: Đặt món ăn, xem hóa đơn, xem lịch sử mua hàng cá nhân.
-  (Hoặc thầy/cô có thể đăng ký tài khoản khách hàng mới trực tiếp trên giao diện)
+  (Các tài khoản này đã được xác thực IsVerified = 1 trong file dữ liệu mẫu 'fastfooddb.sql')
+
+* LƯU Ý VỀ ĐĂNG KÝ MỚI:
+  - Hệ thống cấu hình sẵn SMTP gửi email xác thực OTP. Thầy/cô có thể đăng ký tài khoản mới trực tiếp bằng email thật để trải nghiệm luồng gửi mail xác thực (yêu cầu máy có kết nối Internet).
+  - Tuy nhiên, khuyến khích sử dụng tài khoản mẫu 'long99' hoặc 'longka' để đăng nhập ngay mà không cần xác thực email.
 
 ------------------------------------------------------------------------
 2. CÁC BƯỚC KHỞI CHẠY DỰ ÁN

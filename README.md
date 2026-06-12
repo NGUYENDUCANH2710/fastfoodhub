@@ -55,9 +55,10 @@ Thực hiện theo các bước đơn giản sau để chạy dự án trên má
 * *Quyền hạn:* Truy cập dashboard quản trị viên, cập nhật trạng thái đơn hàng, xem báo cáo doanh thu, xuất file báo cáo.
 
 ### 2. Tài khoản Khách hàng (Customer)
-* **Tên đăng nhập (Username):** `customer` (nếu đã import file SQL mẫu) hoặc có thể đăng ký trực tiếp một tài khoản mới trên giao diện.
+* **Tên đăng nhập (Username):** `long99` hoặc `longka` (đây là các tài khoản khách hàng mẫu đã được xác thực sẵn `IsVerified = 1` và kích hoạt hoạt động trong dữ liệu mẫu `fastfooddb.sql`).
 * **Mật khẩu (Password):** `123456`
 * *Quyền hạn:* Đặt món ăn, xem hóa đơn, xem lịch sử mua hàng cá nhân.
+* *Lưu ý về đăng ký mới:* Dự án có cấu hình sẵn SMTP để gửi email OTP thực tế. Thầy/cô có thể đăng ký tài khoản mới trực tiếp trên giao diện bằng email thật của mình và nhận mã xác thực (yêu cầu máy có kết nối Internet). Tuy nhiên, khuyến khích sử dụng các tài khoản có sẵn `long99` hoặc `longka` để bỏ qua bước xác thực email và chấm điểm nhanh nhất.
 
 ---
 
