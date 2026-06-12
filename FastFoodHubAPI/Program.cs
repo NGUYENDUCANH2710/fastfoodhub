@@ -104,10 +104,11 @@ using (var scope = app.Services.CreateScope())
             {
                 await conn.OpenAsync();
             }
+            var dbName = !string.IsNullOrEmpty(conn.Database) ? conn.Database : "fastfooddb";
             using (var cmd = conn.CreateCommand())
             {
                 // 1. Check & Create coupons table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'coupons'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'coupons'";
                 var hasCoupons = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasCoupons)
                 {
@@ -125,7 +126,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 2. Check & Create reviews table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'reviews'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'reviews'";
                 var hasReviews = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasReviews)
                 {
@@ -145,7 +146,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 3. Check & Create audit_logs table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'audit_logs'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'audit_logs'";
                 var hasAuditLogs = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasAuditLogs)
                 {
@@ -164,7 +165,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 4. Check & Add verification/verification status columns to users table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'IsVerified'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'IsVerified'";
                 var hasIsVerified = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasIsVerified)
                 {
@@ -174,7 +175,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 5. Check & Add CouponId to carts table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'carts' AND COLUMN_NAME = 'CouponId'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'carts' AND COLUMN_NAME = 'CouponId'";
                 var hasCartCouponId = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasCartCouponId)
                 {
@@ -184,7 +185,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 6. Check & Drop old flat orders table if it has ProductId column
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'ProductId'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'ProductId'";
                 var isOldOrdersTable = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (isOldOrdersTable)
                 {
@@ -194,7 +195,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 7. Check & Create new orders table (Master)
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'orders'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'orders'";
                 var hasNewOrdersTable = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasNewOrdersTable)
                 {
@@ -218,7 +219,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 8. Check & Create order_details table (Detail)
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'order_details'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'order_details'";
                 var hasOrderDetailsTable = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasOrderDetailsTable)
                 {
@@ -237,7 +238,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 9. Drop CardNo and other PCI-DSS violation fields from payment table, and add transaction columns
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'payment' AND COLUMN_NAME = 'CardNo'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'payment' AND COLUMN_NAME = 'CardNo'";
                 var hasCardNo = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (hasCardNo)
                 {
@@ -256,7 +257,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 10. Drop Role column from users if it still exists, and add IsActive if missing
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'Role'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'Role'";
                 var hasRoleColumn = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (hasRoleColumn)
                 {
@@ -265,7 +266,7 @@ using (var scope = app.Services.CreateScope())
                     Console.WriteLine("[DB Patch] Dropped legacy Role column from users table.");
                 }
 
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'IsActive'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'users' AND COLUMN_NAME = 'IsActive'";
                 var hasIsActive = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasIsActive)
                 {
@@ -275,7 +276,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 11. Check & Create roles table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'roles'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'roles'";
                 var hasRoles = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasRoles)
                 {
@@ -290,7 +291,7 @@ using (var scope = app.Services.CreateScope())
                 }
 
                 // 12. Check & Create user_roles table
-                cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'fastfooddb' AND TABLE_NAME = 'user_roles'";
+                cmd.CommandText = $"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{dbName}' AND TABLE_NAME = 'user_roles'";
                 var hasUserRoles = Convert.ToInt32(await cmd.ExecuteScalarAsync()) > 0;
                 if (!hasUserRoles)
                 {
